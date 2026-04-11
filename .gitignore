@@ -1,0 +1,81 @@
+# Personal & Sensitive Data
+private/
+secrets/
+.env
+.env.local
+credentials.json
+api-keys.txt
+personal-notes/
+
+# System Files
+.DS_Store
+Thumbs.db
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# Obsidian Local Settings
+.obsidian/plugins/
+.obsidian/hotkeys.json
+.obsidian/appearance.json
+.obsidian/workspace.json
+
+# Temporary Files
+*.tmp
+*.temp
+*.bak
+*~
+*.swp
+*.swo
+
+# Large Media Files (version control not needed)
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.zip
+*.rar
+*.7z
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Local database files (if any)
+*.db
+*.sqlite
+*.sqlite3
+
+# Draft frames (optional - uncomment if you want drafts in private/)
+# drafts/
+
+# Keep these - they're important for KOS
+!templates/
+!samples/
+!20_Frames/
+!.kos/

@@ -1,0 +1,374 @@
+# KOS Digital Asset Management (DAM) Schema v1.0
+# Extended KOS specification for managing digital assets
+# Last Updated: March 31, 2026
+
+schema_version: "1.0.0"
+spec_date: "2026-03-31"
+spec_focus: "Digital Asset Management"
+maintained_by: "Sudhanshu Singh"
+
+overview: |
+  KOS-DAM extends the Knowledge Operating System YAML schema to handle
+  digital assets: images, videos, documents, 3D models, audio files,
+  design components, and more. Each asset is a frame with rich metadata,
+  versioning, licensing, and usage tracking.
+
+frame_metadata:
+  core_fields:
+    # Standard KOS fields (see SCHEMA-v1.0.yaml)
+    kf-id: "KF-XXXXX-YYYYYYYYYY"
+    kf-slug: "asset-name"
+    kf-title: "Asset Title"
+    kf-author: "creator-username"
+    kf-created: "YYYY-MM-DD"
+    kf-status: "draft|review|published|archived"
+    kf-domain: "assets|marketing|product|design|etc"
+    kf-tags: ["#asset", "#type#image", "#status#published"]
+    kf-visibility: "public|private|premium"
+    kf-license: "cc-by-4.0|proprietary|custom"
+
+  dam_extension_fields:
+    # Asset type and classification
+    kf-asset-type:
+      type: string
+      enum: ["image", "video", "document", "audio", "3d-model", "component", "font", "dataset"]
+      description: "Type of digital asset"
+      example: "image"
+      required: true
+
+    kf-asset-category:
+      type: string
+      examples: ["logo", "hero-image", "icon", "screenshot", "banner", "thumbnail", "mockup"]
+      description: "Specific category within asset type"
+
+    kf-asset-project:
+      type: string
+      description: "Associated project or campaign"
+      example: "2026-rebrand"
+
+    # File information
+    kf-file-path:
+      type: string
+      format: "relative/path/to/file.ext"
+      description: "Path relative to vault root"
+      example: "99_Attachments/media/images/logo-v2.0.png"
+      required: true
+
+    kf-file-name:
+      type: string
+      description: "Original filename"
+      example: "logo-v2.0.png"
+
+    kf-file-extension:
+      type: string
+      example: "png"
+
+    kf-file-size:
+      type: string
+      format: "human-readable"
+      examples: ["2.4 MB", "15.3 KB", "1.2 GB"]
+
+    kf-file-format:
+      type: string
+      examples: ["PNG", "JPG", "MP4", "PDF", "DOCX", "GLTF", "WAV", "OTF"]
+
+    kf-file-modified:
+      type: string
+      format: "ISO 8601 timestamp"
+      description: "When file was last modified"
+      example: "2026-03-31T15:22:00Z"
+
+    # Media properties
+    kf-dimensions:
+      type: string
+      description: "For images/video: width x height"
+      examples: ["1920x1080", "300x300", "16:9"]
+
+    kf-resolution:
+      type: string
+      description: "DPI or pixel density"
+      examples: ["72 DPI", "300 DPI", "96 PPI"]
+
+    kf-duration:
+      type: string
+      description: "For audio/video: playback duration"
+      examples: ["2:34", "0:45", "1h 23m 45s"]
+
+    kf-color-space:
+      type: string
+      enum: ["RGB", "CMYK", "Grayscale", "Lab"]
+      description: "Color space for images"
+
+    kf-bit-depth:
+      type: integer
+      description: "Bits per channel (8, 16, 32)"
+      examples: [8, 16, 32]
+
+    # Versioning
+    kf-asset-version:
+      type: string
+      format: "MAJOR.MINOR.PATCH"
+      description: "Current version of asset"
+      example: "2.0.1"
+      default: "1.0.0"
+
+    kf-version-history:
+      type: array
+      items:
+        version: string
+        date: string
+        notes: string
+        changes: string
+      description: "All previous versions"
+      example:
+        - version: "2.0.1"
+          date: "2026-03-31"
+          notes: "Minor color adjustment"
+          changes: "RGB values shifted by 5%"
+        - version: "2.0.0"
+          date: "2026-03-15"
+          notes: "Major redesign"
+          changes: "Completely new design"
+
+    kf-version-latest:
+      type: string
+      description: "Latest version identifier"
+      example: "2.0.1"
+
+    kf-version-stable:
+      type: string
+      description: "Last stable/production version"
+      example: "2.0.0"
+
+    # Usage rights and licensing
+    kf-usage-rights:
+      type: string
+      enum: ["internal-only", "public", "client-licensed", "restricted"]
+      description: "Who can use this asset"
+
+    kf-usage-restrictions:
+      type: array
+      items: string
+      examples:
+        - "Do not distribute externally"
+        - "Client approval required before use"
+        - "Limited to 1000 copies"
+        - "Attribution required in credits"
+
+    kf-usage-expiration:
+      type: string
+      format: "ISO 8601 date"
+      description: "When asset expires or license expires"
+      example: "2026-12-31"
+      nullable: true
+
+    kf-copyright-holder:
+      type: string
+      description: "Who owns the copyright"
+      example: "Acme Corp"
+
+    kf-attribution-required:
+      type: boolean
+      default: false
+
+    # Relationships
+    kf-asset-parent:
+      type: string
+      description: "Parent asset (for variants)"
+      example: "KF-00042-20260331"
+
+    kf-asset-children:
+      type: array
+      items: string
+      description: "Child/variant assets"
+
+    kf-asset-related:
+      type: array
+      items: string
+      description: "Related assets (same project, topic, etc)"
+
+    kf-asset-replaces:
+      type: string
+      description: "Asset this replaces (supersedes)"
+
+    kf-asset-replaced-by:
+      type: string
+      description: "Asset that replaced this one"
+
+    # Metadata and discovery
+    kf-tags-visual:
+      type: array
+      items: string
+      examples: ["#color#blue", "#style#modern", "#tone#professional"]
+      description: "Visual/style tags for discovery"
+
+    kf-tags-usage:
+      type: array
+      items: string
+      examples: ["#use#web", "#use#print", "#use#social"]
+      description: "Usage context tags"
+
+    kf-description:
+      type: string
+      description: "Asset description (what it is, use cases)"
+
+    kf-asset-keywords:
+      type: array
+      items: string
+      examples: ["logo", "branding", "wordmark", "monogram"]
+      description: "Searchable keywords"
+
+    kf-source:
+      type: string
+      description: "Where asset came from"
+      examples: ["in-house design", "stock photo", "client-provided", "open-source"]
+
+    kf-source-url:
+      type: string
+      format: "URI"
+      description: "URL to original source (for stock/CC assets)"
+      nullable: true
+
+    # Access and permissions
+    kf-access-level:
+      type: string
+      enum: ["public", "team", "project", "confidential"]
+      description: "Who can access this asset"
+
+    kf-download-allowed:
+      type: boolean
+      default: true
+      description: "Can asset be downloaded?"
+
+    kf-export-formats:
+      type: array
+      items: string
+      examples: ["PNG", "JPG", "SVG", "PDF", "TIFF", "WebP"]
+      description: "Formats available for export"
+
+    # Storage and backup
+    kf-storage-location:
+      type: string
+      description: "Primary storage (cloud, local, cdn)"
+      examples: ["s3://bucket/path", "/local/path", "cdn.example.com"]
+
+    kf-backup-status:
+      type: string
+      enum: ["backed-up", "pending", "archived"]
+      description: "Backup status"
+
+    kf-compression-level:
+      type: string
+      enum: ["none", "lossless", "lossy"]
+      description: "Compression applied to file"
+
+    # Metadata and analytics
+    kf-download-count:
+      type: integer
+      default: 0
+      description: "Number of times downloaded"
+
+    kf-usage-count:
+      type: integer
+      default: 0
+      description: "Number of projects using this asset"
+
+    kf-last-used:
+      type: string
+      format: "ISO 8601 date"
+      description: "When asset was last used"
+
+    kf-view-count:
+      type: integer
+      default: 0
+      description: "Number of times viewed/opened"
+
+validation_rules:
+  file_validation:
+    - "kf-file-path must point to existing file in vault"
+    - "kf-file-size must match actual file size"
+    - "kf-file-extension must match actual extension"
+
+  version_validation:
+    - "kf-asset-version must be semantic (MAJOR.MINOR.PATCH)"
+    - "kf-version-history must be in chronological order"
+    - "kf-asset-version must not duplicate in history"
+
+  relationship_validation:
+    - "kf-asset-parent must reference valid parent asset"
+    - "kf-asset-children must reference valid child assets"
+    - "kf-asset-replaces must reference valid predecessor"
+
+  licensing_validation:
+    - "kf-usage-expiration cannot be in past (if set)"
+    - "kf-copyright-holder must be non-empty"
+
+# Asset types and their required fields
+
+asset_type_image:
+  required_fields: ["kf-asset-type", "kf-file-path", "kf-dimensions", "kf-color-space"]
+  optional_fields: ["kf-resolution", "kf-bit-depth", "kf-copyright-holder"]
+  examples:
+    - type: "Logo"
+      files: ["logo-main.png", "logo-dark.png", "logo-icon.svg"]
+    - type: "Hero Image"
+      fields: "kf-dimensions, kf-resolution, kf-export-formats"
+    - type: "Icon"
+      fields: "kf-dimensions (typically square), kf-color-space"
+
+asset_type_video:
+  required_fields: ["kf-asset-type", "kf-file-path", "kf-dimensions", "kf-duration"]
+  optional_fields: ["kf-resolution", "kf-color-space", "kf-export-formats"]
+
+asset_type_document:
+  required_fields: ["kf-asset-type", "kf-file-path", "kf-file-format"]
+  optional_fields: ["kf-description", "kf-usage-rights"]
+
+asset_type_audio:
+  required_fields: ["kf-asset-type", "kf-file-path", "kf-duration"]
+  optional_fields: ["kf-bit-depth", "kf-resolution"]
+
+asset_type_3d_model:
+  required_fields: ["kf-asset-type", "kf-file-path", "kf-dimensions"]
+  optional_fields: ["kf-color-space", "kf-description"]
+
+asset_type_component:
+  required_fields: ["kf-asset-type", "kf-file-path", "kf-description"]
+  optional_fields: ["kf-dimensions", "kf-asset-category"]
+
+# DAM workflow states
+
+workflow_states:
+  created:
+    description: "Asset just uploaded"
+    allowed_transitions: ["cataloged", "archived"]
+
+  cataloged:
+    description: "Metadata added, ready for use"
+    allowed_transitions: ["published", "archived"]
+
+  published:
+    description: "Asset is live and available"
+    allowed_transitions: ["archived", "superseded"]
+
+  archived:
+    description: "Asset no longer in use"
+    allowed_transitions: []
+
+  superseded:
+    description: "Replaced by newer version"
+    allowed_transitions: []
+
+# Integration with KOS core
+
+integration_with_kos_core:
+  - "Asset frames use standard KOS YAML structure"
+  - "All core KOS fields apply (kf-id, kf-status, kf-visibility, etc)"
+  - "DAM is extension layer, not replacement"
+  - "Assets can have prerequisites like knowledge frames"
+  - "Assets can be linked to knowledge frames"
+  - "Graph view shows asset relationships"
+
+---
+
+END OF DAM SCHEMA SPECIFICATION

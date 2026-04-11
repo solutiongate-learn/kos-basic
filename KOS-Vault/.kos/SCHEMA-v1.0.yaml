@@ -1,0 +1,235 @@
+# KOS YAML Schema v1.0
+# Knowledge Operating System Frame Specification
+# Last Updated: March 31, 2026
+
+schema_version: "1.0.0"
+spec_date: "2026-03-31"
+maintained_by: "Sudhanshu Singh"
+
+frame_metadata:
+  required_fields:
+    kf-id:
+      type: string
+      format: "KF-XXXXX-YYYYYYYYYY"
+      description: "Permanent unique identifier (never changes)"
+      example: "KF-00001-20260331"
+      immutable: true
+
+    kf-slug:
+      type: string
+      pattern: "^[a-z0-9-]{3,50}$"
+      description: "Human-readable name (URL-safe)"
+      example: "what-is-kos"
+      immutable: false
+      notes: "Can be updated for clarity"
+
+    kf-title:
+      type: string
+      min_length: 5
+      max_length: 100
+      description: "Display title of the frame"
+      example: "What is KOS?"
+
+    kf-author:
+      type: string
+      pattern: "^[a-z0-9-]{3,30}$"
+      description: "GitHub username of creator"
+      example: "sudhanshu-singh"
+
+    kf-created:
+      type: string
+      format: "YYYY-MM-DD"
+      description: "ISO 8601 creation date"
+      example: "2026-03-31"
+      immutable: true
+
+    kf-status:
+      type: string
+      enum: ["draft", "review", "published", "archived"]
+      description: "Workflow state of frame"
+      default: "draft"
+      workflow: "draft → review → published ↔ archived"
+
+    kf-template:
+      type: string
+      enum:
+        - "concept"
+        - "technique"
+        - "implementation"
+        - "comparison"
+        - "learning-path"
+        - "glossary"
+        - "moc"
+      description: "Frame template type"
+      example: "concept"
+
+    kf-domain:
+      type: string
+      pattern: "^[a-z0-9-]{3,30}$"
+      description: "Knowledge domain/category"
+      examples: ["foundation", "business-analytics", "data-science"]
+
+    kf-tags:
+      type: array
+      min_items: 4
+      format: ["#domain#name", "#topic#name", "#level#name", "#status#name"]
+      description: "Searchable tags in #category#value format"
+      example: ["#domain#foundation", "#topic#yaml", "#level#beginner", "#status#published"]
+
+  optional_fields:
+    kf-version:
+      type: string
+      format: "MAJOR.MINOR.PATCH"
+      description: "Semantic versioning"
+      default: "1.0.0"
+      example: "1.5.2"
+
+    kf-level:
+      type: integer
+      enum: [1, 2, 3]
+      description: "Learning difficulty level"
+      mapping: {1: "Beginner", 2: "Intermediate", 3: "Advanced"}
+
+    kf-visibility:
+      type: string
+      enum: ["public", "private", "premium"]
+      description: "Content visibility level"
+      default: "public"
+
+    kf-license:
+      type: string
+      enum: ["cc-by-4.0", "cc-by-nc-4.0", "cc0", "mit", "custom"]
+      description: "Content license"
+      default: "cc-by-4.0"
+
+    kf-prerequisites:
+      type: array
+      items: string
+      description: "List of kf-ids that should be read first"
+      format: "Array of kf-id values"
+      example: ["KF-00001-20260331", "KF-00002-20260331"]
+
+    kf-hash:
+      type: string
+      format: "hex"
+      length: 64
+      description: "SHA-256 content hash (locked on publish)"
+      immutable_after_publish: true
+      notes: "Null until published"
+
+    kf-hash-algorithm:
+      type: string
+      enum: ["sha256", "sha3", "blake3", "slh-dsa"]
+      default: "sha256"
+      description: "Hash algorithm (quantum-upgradeable)"
+      notes: "Can change without schema updates"
+
+    kf-social:
+      type: object
+      fields:
+        likes:
+          type: integer
+          default: 0
+        helpful_count:
+          type: integer
+          default: 0
+        follower_count:
+          type: integer
+          default: 0
+        subscriber_count:
+          type: integer
+          default: 0
+        share_count:
+          type: integer
+          default: 0
+        bookmark_count:
+          type: integer
+          default: 0
+
+    kf-agent-context:
+      type: string
+      description: "Natural language guidance for AI agents"
+      example: "This frame explains kf-id and should be preceded by understanding of YAML"
+
+    kf-tool-use:
+      type: boolean
+      default: false
+      description: "Frame contains executable code (Phase 3+)"
+
+validation_rules:
+  dag_validation: "No circular prerequisites allowed"
+  level_consistency: "kf-level should be >= all prerequisites"
+  slug_uniqueness: "kf-slug must be unique within domain"
+  id_immutability: "kf-id cannot change after creation"
+  hash_immutability: "kf-hash cannot change after publish"
+
+workflow:
+  draft:
+    description: "Initial creation, not ready for use"
+    allowed_transitions: ["review", "archived"]
+    can_edit: true
+
+  review:
+    description: "Submitted for validation"
+    allowed_transitions: ["published", "draft", "archived"]
+    can_edit: false
+
+  published:
+    description: "Community-approved, ready to use"
+    allowed_transitions: ["archived"]
+    can_edit: false
+    note: "Content is locked after publication"
+
+  archived:
+    description: "Superseded or deprecated"
+    allowed_transitions: []
+    can_edit: false
+
+file_format:
+  encoding: "UTF-8"
+  line_ending: "LF (Unix)"
+  structure: |
+    ---
+    [YAML metadata above this line]
+    ---
+    [Markdown content below this line]
+
+compatibility:
+  obsidian: true
+  logseq: true
+  roam: false
+  notion: false
+  notes: "Full compatibility with Obsidian and Logseq vaults"
+
+phase_roadmap:
+  phase_1:
+    timeline: "Now - Q4 2026"
+    features: ["Schema v1.0", "Basic frames", "DAG validation"]
+    quantum_ready: true
+
+  phase_2:
+    timeline: "Q1 2027"
+    features: ["Creator economy", "Social signals", "Vector store"]
+
+  phase_3:
+    timeline: "Q2-Q3 2027"
+    features: ["Enterprise deployment", "AI agents", "Process mining"]
+
+  phase_4:
+    timeline: "2027+"
+    features: ["Intelligence layer", "Value protocol", "Multi-agent"]
+
+  phase_5:
+    timeline: "Quantum-era"
+    features: ["Quantum crypto", "Quantum ML", "Post-quantum security"]
+
+quantum_readiness:
+  cryptography: "SHA-256 upgradeable to SLH-DSA"
+  field_name: "kf-hash-algorithm"
+  upgrade_path: ["sha256", "sha3", "blake3", "slh-dsa"]
+  no_schema_change: true
+  notes: "Can upgrade hash algorithm without changing frame format"
+
+---
+
+END OF SCHEMA SPECIFICATION

@@ -1,0 +1,22 @@
+# Obsidian settings (personal, not shared)
+.obsidian/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Node / npm (if any tooling is added)
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+*.key
+*.pem
+
+# Temp files
+*.tmp
+*.swp

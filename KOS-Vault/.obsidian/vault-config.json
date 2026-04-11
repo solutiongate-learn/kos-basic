@@ -1,0 +1,65 @@
+{
+  "name": "KOS-Vault (Phase 1)",
+  "theme": "obsidian",
+  "enabledCorePlugins": [
+    "file-explorer",
+    "search",
+    "quick-switcher",
+    "graph",
+    "backlinks",
+    "command-palette",
+    "markdown-importer",
+    "word-count",
+    "page-preview"
+  ],
+  "disabledCorePlugins": [
+    "daily-notes",
+    "sync",
+    "publish"
+  ],
+  "cssTheme": "default",
+  "vault-version": "1.0.0",
+  "hotkeys": {
+    "editor:toggle-fold": "cmd+alt+."
+  },
+  "community-plugins": [
+    "dataview",
+    "obsidian-git",
+    "kanban"
+  ],
+  "daily-notes": {
+    "folder": "99_Attachments",
+    "template": ""
+  },
+  "file-excludes": [
+    ".git/",
+    "node_modules/",
+    ".env",
+    "*.DS_Store"
+  ],
+  "folder-structure": {
+    "frames": "Knowledge frames (YAML + Markdown)",
+    "templates": "Frame templates",
+    "99_Attachments": "Media and exports",
+    ".kos": "System files and scripts",
+    ".obsidian": "Obsidian configuration"
+  },
+  "recommended-settings": {
+    "graph": {
+      "colorGroups": [
+        {
+          "query": "tag:#level#beginner",
+          "color": "#10b981"
+        },
+        {
+          "query": "tag:#level#intermediate",
+          "color": "#06b6d4"
+        },
+        {
+          "query": "tag:#level#advanced",
+          "color": "#4f46e5"
+        }
+      ]
+    }
+  }
+}

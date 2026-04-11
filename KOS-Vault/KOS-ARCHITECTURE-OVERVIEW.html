@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOS — Knowledge Operating System: Architecture Overview</title>
+<style>
+  :root {
+    --primary: #1a1a2e;
+    --accent: #4f46e5;
+    --accent2: #06b6d4;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --light: #f8fafc;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; color: #1e293b; line-height: 1.6; }
+
+  /* Nav */
+  nav { background: var(--primary); color: white; padding: 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+  .nav-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; padding: 0 2rem; }
+  .nav-logo { font-size: 1.3rem; font-weight: 700; padding: 1rem 0; color: white; text-decoration: none; flex-shrink: 0; }
+  .nav-logo span { color: var(--accent2); }
+  .nav-links { display: flex; gap: 0; margin-left: 2rem; flex-wrap: wrap; }
+  .nav-links a { color: rgba(255,255,255,0.7); text-decoration: none; padding: 1rem 0.85rem; font-size: 0.8rem; transition: color 0.2s; white-space: nowrap; }
+  .nav-links a:hover { color: white; }
+  .nav-badge { background: var(--accent); color: white; font-size: 0.65rem; padding: 0.1rem 0.4rem; border-radius: 4px; margin-left: 0.3rem; vertical-align: middle; }
+
+  /* Hero */
+  .hero { background: linear-gradient(135deg, var(--primary) 0%, #16213e 50%, #0f3460 100%); color: white; padding: 4rem 2rem; text-align: center; }
+  .hero h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .hero h1 span { color: var(--accent2); }
+  .hero .subtitle { font-size: 1.1rem; color: rgba(255,255,255,0.75); max-width: 700px; margin: 0.5rem auto 2rem; }
+  .hero-meta { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; }
+  .hero-meta .badge { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.85rem; }
+
+  /* Layout */
+  .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+  section { margin-bottom: 3rem; }
+  h2.section-title { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 3px solid var(--accent); display: flex; align-items: center; gap: 0.5rem; }
+  h2.section-title .icon { font-size: 1.2rem; }
+
+  /* Cards */
+  .card { background: var(--card); border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 6px rgba(0,0,0,0.08); border: 1px solid var(--border); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; }
+
+  /* Architecture Stack */
+  .arch-stack { display: flex; flex-direction: column; gap: 0; max-width: 900px; margin: 0 auto; }
+  .arch-layer { display: grid; grid-template-columns: 160px 1fr; align-items: stretch; border-radius: 0; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); }
+  .arch-layer:first-child { border-radius: 12px 12px 0 0; }
+  .arch-layer:last-child { border-radius: 0 0 12px 12px; }
+  .arch-layer + .arch-layer { border-top: none; }
+  .layer-num { display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 900; color: white; opacity: 0.3; padding: 1.5rem; }
+  .layer-content { padding: 1.25rem 1.5rem; color: white; }
+  .layer-content h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .layer-content p { font-size: 0.82rem; opacity: 0.85; line-height: 1.5; }
+  .layer-content .tags { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .layer-content .tag { background: rgba(255,255,255,0.15); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-family: monospace; }
+  .l5 { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+  .l4 { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+  .l3 { background: linear-gradient(135deg, #059669, #10b981); }
+  .l2 { background: linear-gradient(135deg, #d97706, #f59e0b); }
+  .l1 { background: linear-gradient(135deg, #dc2626, #ef4444); }
+
+  /* Stakeholders */
+  .stakeholder-card { border-left: 4px solid; padding: 1.25rem; }
+  .stakeholder-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .stakeholder-card .role-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
+  .role-tag { padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
+  .s1 { border-color: #4f46e5; } .s1 .role-tag { background: #ede9fe; color: #5b21b6; }
+  .s2 { border-color: #06b6d4; } .s2 .role-tag { background: #cffafe; color: #155e75; }
+  .s3 { border-color: #10b981; } .s3 .role-tag { background: #d1fae5; color: #065f46; }
+  .s4 { border-color: #f59e0b; } .s4 .role-tag { background: #fef3c7; color: #92400e; }
+  .s5 { border-color: #ef4444; } .s5 .role-tag { background: #fee2e2; color: #991b1b; }
+  .s6 { border-color: #8b5cf6; } .s6 .role-tag { background: #ede9fe; color: #4c1d95; }
+  .s7 { border-color: #64748b; } .s7 .role-tag { background: #f1f5f9; color: #334155; }
+  .s8 { border-color: #0ea5e9; } .s8 .role-tag { background: #e0f2fe; color: #0c4a6e; }
+
+  /* Commerce */
+  .commerce-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .commerce-card { text-align: center; padding: 1.5rem; border-radius: 12px; }
+  .commerce-card .icon-big { font-size: 2rem; margin-bottom: 0.75rem; }
+  .commerce-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .commerce-card p { font-size: 0.82rem; color: var(--muted); }
+  .buy-card { background: #eff6ff; border: 2px solid #bfdbfe; }
+  .sell-card { background: #f0fdf4; border: 2px solid #bbf7d0; }
+  .share-card { background: #fff7ed; border: 2px solid #fed7aa; }
+
+  /* Social signals */
+  .social-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+  .social-item { text-align: center; padding: 1rem; background: #f8fafc; border-radius: 10px; border: 1px solid var(--border); }
+  .social-item .emoji { font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .social-item .label { font-weight: 700; font-size: 0.85rem; }
+  .social-item .desc { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+
+  /* Subscription tiers */
+  .tier-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+  .tier-card { border-radius: 12px; padding: 1.25rem; border: 2px solid var(--border); position: relative; }
+  .tier-card.featured { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+  .tier-card .tier-name { font-weight: 800; font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .tier-card .tier-price { font-size: 1.3rem; font-weight: 700; color: var(--accent); margin-bottom: 0.5rem; }
+  .tier-card .tier-price span { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+  .tier-card ul { list-style: none; }
+  .tier-card ul li { font-size: 0.78rem; padding: 0.2rem 0; color: var(--muted); }
+  .tier-card ul li::before { content: "✓ "; color: var(--accent3); font-weight: 700; }
+  .tier-badge { position: absolute; top: -10px; right: 12px; background: var(--accent); color: white; font-size: 0.65rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; }
+
+  /* Deployment roadmap */
+  .roadmap { position: relative; }
+  .roadmap-track { display: flex; gap: 0; overflow-x: auto; padding-bottom: 1rem; }
+  .roadmap-phase { min-width: 200px; flex: 1; }
+  .phase-header { padding: 1rem; color: white; border-radius: 10px 10px 0 0; text-align: center; }
+  .phase-header .phase-num { font-size: 0.75rem; opacity: 0.8; }
+  .phase-header h3 { font-size: 0.95rem; font-weight: 700; }
+  .phase-header .timeline { font-size: 0.78rem; opacity: 0.9; margin-top: 0.25rem; }
+  .phase-body { border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; padding: 1rem; background: white; min-height: 280px; }
+  .phase-item { font-size: 0.78rem; padding: 0.3rem 0; color: #374151; border-bottom: 1px solid #f3f4f6; display: flex; align-items: flex-start; gap: 0.4rem; }
+  .phase-item:last-child { border-bottom: none; }
+  .phase-item .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 0.4rem; }
+  .ph1 .phase-header { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+  .ph1 .dot { background: #4f46e5; }
+  .ph2 .phase-header { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+  .ph2 .dot { background: #0891b2; }
+  .ph3 .phase-header { background: linear-gradient(135deg, #059669, #10b981); }
+  .ph3 .dot { background: #059669; }
+  .ph4 .phase-header { background: linear-gradient(135deg, #d97706, #f59e0b); }
+  .ph4 .dot { background: #d97706; }
+  .roadmap-arrow { display: flex; align-items: center; padding: 0 0.5rem; color: var(--muted); font-size: 1.2rem; margin-top: 3rem; }
+
+  /* Network effects */
+  .flywheel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+  .flywheel-card { padding: 1.25rem; border-radius: 12px; border-left: 4px solid; }
+  .fw1 { background: #eff6ff; border-color: #4f46e5; }
+  .fw2 { background: #f0fdf4; border-color: #10b981; }
+  .fw3 { background: #e0f2fe; border-color: #0891b2; }
+  .fw4 { background: #fff7ed; border-color: #f59e0b; }
+  .fw5 { background: #fdf4ff; border-color: #8b5cf6; }
+  .flywheel-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .flywheel-card p { font-size: 0.8rem; color: var(--muted); }
+  .flywheel-card .loop { font-size: 0.75rem; margin-top: 0.5rem; color: #374151; font-style: italic; }
+
+  /* Intelligence layer */
+  .intel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .intel-card { padding: 1.25rem; border-radius: 10px; border: 1px solid var(--border); background: white; }
+  .intel-card .agent-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .intel-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .intel-card p { font-size: 0.78rem; color: var(--muted); }
+
+  /* Use case table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  thead { background: var(--primary); color: white; }
+  th { padding: 0.75rem 1rem; text-align: left; font-weight: 600; }
+  td { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) { background: #f8fafc; }
+  tr:hover { background: #eff6ff; }
+  .phase-pill { padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
+  .p1 { background: #ede9fe; color: #5b21b6; }
+  .p2 { background: #cffafe; color: #155e75; }
+  .p3 { background: #d1fae5; color: #065f46; }
+  .p4 { background: #fef3c7; color: #92400e; }
+
+  /* Private cloud */
+  .deployment-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+  .deployment-card { padding: 1.5rem; border-radius: 12px; }
+  .cloud-saas { background: linear-gradient(135deg, #eff6ff, #e0e7ff); border: 1px solid #c7d2fe; }
+  .cloud-enterprise { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1px solid #bbf7d0; }
+  .cloud-private { background: linear-gradient(135deg, #fdf4ff, #f3e8ff); border: 1px solid #e9d5ff; }
+  .deployment-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .deployment-card ul { list-style: none; }
+  .deployment-card ul li { font-size: 0.8rem; padding: 0.3rem 0; display: flex; align-items: flex-start; gap: 0.4rem; }
+  .deployment-card ul li::before { content: "→"; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+
+  /* YAML schema */
+  .yaml-block { background: #1e1e2e; color: #cdd6f4; border-radius: 10px; padding: 1.5rem; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.78rem; line-height: 1.8; overflow-x: auto; }
+  .yaml-key { color: #89b4fa; }
+  .yaml-val { color: #a6e3a1; }
+  .yaml-comment { color: #585b70; }
+  .yaml-section { color: #fab387; font-weight: 700; }
+
+  /* Footer */
+  footer { background: var(--primary); color: rgba(255,255,255,0.6); text-align: center; padding: 2rem; font-size: 0.82rem; }
+  footer strong { color: white; }
+
+  /* Responsive */
+  @media(max-width: 768px) {
+    .commerce-row { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 1.8rem; }
+    .arch-layer { grid-template-columns: 60px 1fr; }
+    .layer-num { font-size: 1.5rem; padding: 1rem 0.5rem; }
+    .roadmap-track { flex-direction: column; }
+    .roadmap-arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="#"><span>KOS</span> Architecture</a>
+    <div class="nav-links">
+      <a href="#architecture">Architecture</a>
+      <a href="#stakeholders">Stakeholders</a>
+      <a href="#economy">Economy</a>
+      <a href="#social">Social</a>
+      <a href="#subscriptions">Subscriptions</a>
+      <a href="#deployment">Deployment</a>
+      <a href="#intelligence">Intelligence</a>
+      <a href="#network">Network</a>
+      <a href="#usecases">Use Cases</a>
+      <a href="#schema">Schema</a>
+      <a href="#quantum">Quantum ⚛️</a>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Knowledge <span>Operating System</span></h1>
+  <p class="subtitle">A blockchain-inspired, local-first, AI-ready knowledge economy platform — from Obsidian vault to global intelligence layer</p>
+  <div class="hero-meta">
+    <div class="badge">📅 v1.0.0 — March 2026</div>
+    <div class="badge">🏗 5-Layer Architecture</div>
+    <div class="badge">👥 9 Stakeholder Classes</div>
+    <div class="badge">🚀 4 Deployment Phases</div>
+    <div class="badge">🔗 Blockchain-Inspired</div>
+    <div class="badge">🤖 AI-Agent Ready</div>
+    <div class="badge">⚛️ Quantum-Ready Architecture</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <h2 class="section-title"><span class="icon">🏛</span> Five-Layer Architecture</h2>
+    <div class="arch-stack">
+      <div class="arch-layer l5">
+        <div class="layer-num">5</div>
+        <div class="layer-content">
+          <h3>Intelligence Layer</h3>
+          <p>AI agents (Retriever, Tutor, Validator, Author-Assistant, Synthesiser), RAG over the knowledge graph, process mining &amp; RPA, MCDM, fuzzy logic, causal reasoning, metaheuristic optimisation, MCP server.</p>
+          <div class="tags"><span class="tag">MCP Server</span><span class="tag">RAG</span><span class="tag">Multi-Agent</span><span class="tag">Process Mining</span><span class="tag">MCDM</span><span class="tag">Causal AI</span></div>
+        </div>
+      </div>
+      <div class="arch-layer l4">
+        <div class="layer-num">4</div>
+        <div class="layer-content">
+          <h3>Interface Layer</h3>
+          <p>Obsidian vault (local-first reference), static web portal (GitHub Pages), dynamic web app, mobile apps, private cloud portals, third-party integrations via OpenAPI. Any interface reads the same underlying frames.</p>
+          <div class="tags"><span class="tag">Obsidian</span><span class="tag">Web Portal</span><span class="tag">Mobile App</span><span class="tag">Private Cloud</span><span class="tag">OpenAPI</span></div>
+        </div>
+      </div>
+      <div class="arch-layer l3">
+        <div class="layer-num">3</div>
+        <div class="layer-content">
+          <h3>Graph Layer</h3>
+          <p>Prerequisite DAG — directed acyclic graph of knowledge dependencies. Frame PageRank, cross-domain bridges, cluster model for cohort learning, epistemic state machine, validation network.</p>
+          <div class="tags"><span class="tag">Prerequisite DAG</span><span class="tag">PageRank</span><span class="tag">Cross-domain Bridges</span><span class="tag">Cluster Model</span><span class="tag">.kos/index.json</span></div>
+        </div>
+      </div>
+      <div class="arch-layer l2">
+        <div class="layer-num">2</div>
+        <div class="layer-content">
+          <h3>Identity Layer</h3>
+          <p>Three-identifier system: kf-slug (human-readable), kf-id (sha256 of slug+author+created), kf-hash (sha256 of body, locked on publish). Author identity via kf-author-id. Shapley contribution tracking.</p>
+          <div class="tags"><span class="tag">kf-slug</span><span class="tag">kf-id (hash)</span><span class="tag">kf-hash (body)</span><span class="tag">kf-author-id</span><span class="tag">Shapley weights</span></div>
+        </div>
+      </div>
+      <div class="arch-layer l1">
+        <div class="layer-num">1</div>
+        <div class="layer-content">
+          <h3>Content Layer</h3>
+          <p>Knowledge Frames — atomic markdown files with structured YAML frontmatter. Six template types: ConceptExplainer, TechniqueGuide, Implementation, Comparison, LearningPath, GlossaryTerm. Immutable on publish.</p>
+          <div class="tags"><span class="tag">YAML Frontmatter</span><span class="tag">Markdown Body</span><span class="tag">6 Templates</span><span class="tag">Immutable on Publish</span><span class="tag">cc-by-4.0 default</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAKEHOLDERS -->
+  <section id="stakeholders">
+    <h2 class="section-title"><span class="icon">👥</span> Nine Stakeholder Classes</h2>
+    <div class="grid-3">
+      <div class="card stakeholder-card s1">
+        <h3>1. Learner</h3>
+        <div class="role-tags"><span class="role-tag">Consume</span><span class="role-tag">Like</span><span class="role-tag">Follow</span><span class="role-tag">Subscribe</span><span class="role-tag">Certify</span></div>
+        <p style="font-size:0.82rem;color:var(--muted)">Students, professionals, career changers. Follow prerequisite paths, get AI tutoring, earn hash-anchored credentials. Free to Level 2; subscription for advanced content.</p>
+      </div>
+      <div class="card stakeholder-card s2">
+        <h3>2. Author / Domain Expert</h3>
+        <div class="role-tags"><span class="role-tag">Create</span><span class="role-tag">Sell</span><span class="role-tag">Share</span><span class="role-tag">Earn Revenue</span></div>
+        <p style="font-size:0.82rem;color:var(--muted)">Researchers, practitioners, professors. Build domain knowledge, earn 70% revenue share on premium content, accumulate Shapley-weighted reputation.</p>
+      </div>
+      <div class="card stakeholder-card s3">
+        <h3>3. Social Creator / Influencer</h3>
+        <div class="role-tags"><span class="role-tag">Share</span><span class="role-tag">Link</span><span class="role-tag">Build Audience</span><span class="role-tag">Monetise</span></div>
+        <p style="font-size:0.82rem;color:var(--muted)">YouTube, Twitter/X, LinkedIn, Instagram, TikTok, Podcast creators. Post frames with links and comments. Drive traffic from social to structured knowledge. Convert followers to subscribers.</p>
+      </div>
+      <div class="card stakeholder-card s4">
+        <h3>4. Validator</h3>
+        <div class="role-tags"><span class="role-tag">Peer Review</span><span class="role-tag">Advance Epistemic State</span><span class="role-tag">Earn Share</span></div>
+        <p style="font-size:0.82rem;color:var(--muted)">Domain experts who assess frames for accuracy, level correctness, and prerequisite integrity. Advance kf-epistemic-state. Earn Shapley-proportional revenue share in Phase 4.</p>
+      </div>
+      <div class="card stakeholder-card s5">
+        <h3>5. Consultant / Teacher / Trainer</h3>
+        <div class="role-tags"><span class="role-tag">Select &amp; Remix</span><span class="role-tag">Sell Courses</span><span class="role-tag">Deploy</span><span class="role-tag">Certify</span></div>
+        <p style="font-size:0.82rem;color:var(--muted)">Select available content, add proprietary methodology, sell composite products. Use KOS as curriculum backbone. Build subscriber audiences. Deploy to client organisations.</p>
+      </div>
+      <div class="card stakeholder-card s6">
+        <h3>6. Organisation / GCC / R&amp;D Lab</h3>
+        <div class="role-tags"><span class="role-tag">Enterprise Deploy</span><span class="role-tag">Private Cloud</span><span class="role-tag">Internal Marketplace</span></div>
+        <p style="font-size:0.82rem;color:var(--muted)">Companies for employee development. GCCs for cross-geography standardisation. R&amp;D labs for IP-protected proprietary research. Air-gapped private cloud option. Internal buy/sell economy.</p>
+      </div>
+      <div class="card stakeholder-card s7">
+        <h3>7. Institutional Partner</h3>
+        <div class="role-tags"><span class="role-tag">Programme Deploy</span><span class="role-tag">Impact Measure</span><span class="role-tag">Co-fund Content</span></div>
+        <p style="font-size:0.82rem;color:var(--muted)">Governments, universities, industry bodies. Scalable structured delivery, impact measurement via kf-impact metrics, cluster cohort progression, policy-aligned content.</p>
+      </div>
+      <div class="card stakeholder-card s8">
+        <h3>8. Platform (KOS)</h3>
+        <div class="role-tags"><span class="role-tag">Orchestrate</span><span class="role-tag">Trust Layer</span><span class="role-tag">Revenue 30%</span></div>
+        <p style="font-size:0.82rem;color:var(--muted)">Open-source core. Maintains hash integrity, validation governance, agent infrastructure, marketplace. Earns 30% of premium transactions, enterprise subscriptions, API fees.</p>
+      </div>
+      <div class="card stakeholder-card" style="border-left:4px solid #0ea5e9;">
+        <h3>9. AI Agent / Autonomous System</h3>
+        <div class="role-tags" style=""><span class="role-tag" style="background:#e0f2fe;color:#0c4a6e;">Retrieve</span><span class="role-tag" style="background:#e0f2fe;color:#0c4a6e;">Tutor</span><span class="role-tag" style="background:#e0f2fe;color:#0c4a6e;">Validate</span><span class="role-tag" style="background:#e0f2fe;color:#0c4a6e;">Author-Assist</span><span class="role-tag" style="background:#e0f2fe;color:#0c4a6e;">Synthesise</span></div>
+        <p style="font-size:0.82rem;color:var(--muted)">LLM agents, RAG pipelines, personalised tutors, automated validators. Called via MCP server. Metered API access in Phase 3+. Architecture-agnostic — works with current RAG and future reasoning models.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ECONOMY -->
+  <section id="economy">
+    <h2 class="section-title"><span class="icon">💰</span> Content Economy: Buy · Sell · Share</h2>
+    <div class="commerce-row" style="margin-bottom:1.5rem;">
+      <div class="commerce-card buy-card">
+        <div class="icon-big">🛒</div>
+        <h3>Buy</h3>
+        <p>One-time purchase of frames, bundles, datasets, notebooks, tools, certifications. Permanent access. Upgrade optional on new versions.</p>
+      </div>
+      <div class="commerce-card sell-card">
+        <div class="icon-big">🏪</div>
+        <h3>Sell</h3>
+        <p>Creators list in KOS Marketplace. Platform handles discovery, payment, licensing, and revenue distribution. <strong>70% creator / 30% platform.</strong></p>
+      </div>
+      <div class="commerce-card share-card">
+        <div class="icon-big">🔗</div>
+        <h3>Share</h3>
+        <p>Public, link-gated, community, or private. kf-hash travels with every share for integrity verification. Sharing is the growth engine.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:1rem;font-size:0.95rem;font-weight:700;">Content Creator Rights — Select, Remix, Publish</h3>
+      <div class="grid-3">
+        <div style="padding:1rem;background:#f8fafc;border-radius:8px;">
+          <p style="font-weight:700;font-size:0.85rem;margin-bottom:0.4rem;">📚 Select existing frames</p>
+          <p style="font-size:0.78rem;color:var(--muted)">Any publicly licensed frame (cc-by, mit, cc0) can be used as a foundation. kf-chain tracks lineage automatically.</p>
+        </div>
+        <div style="padding:1rem;background:#f8fafc;border-radius:8px;">
+          <p style="font-weight:700;font-size:0.85rem;margin-bottom:0.4rem;">✍️ Add original content</p>
+          <p style="font-size:0.78rem;color:var(--muted)">Layer proprietary methodology, data, code, case studies, video, tools on top. Your additions carry your license.</p>
+        </div>
+        <div style="padding:1rem;background:#f8fafc;border-radius:8px;">
+          <p style="font-weight:700;font-size:0.85rem;margin-bottom:0.4rem;">📦 Publish composite products</p>
+          <p style="font-size:0.78rem;color:var(--muted)">Package as Learning Path, course bundle, or tool library. Sell, subscribe, or share. Attribution preserved throughout.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL LAYER -->
+  <section id="social">
+    <h2 class="section-title"><span class="icon">❤️</span> Social Layer: Like · Follow · Subscribe · Share</h2>
+    <div class="social-grid">
+      <div class="social-item"><div class="emoji">👍</div><div class="label">Like / Upvote</div><div class="desc">Lightweight positive signal. Feeds utility-score (U).</div></div>
+      <div class="social-item"><div class="emoji">🙌</div><div class="label">Helpful</div><div class="desc">"This helped me." Stronger weight. Creates social proof.</div></div>
+      <div class="social-item"><div class="emoji">👤</div><div class="label">Follow Author</div><div class="desc">See new publications. Builds creator follower count.</div></div>
+      <div class="social-item"><div class="emoji">🗺️</div><div class="label">Follow Domain</div><div class="desc">Notified on new domain frames. Drives content priority.</div></div>
+      <div class="social-item"><div class="emoji">📚</div><div class="label">Subscribe to Path</div><div class="desc">Enrol in a Living Learning Path. Receive updates.</div></div>
+      <div class="social-item"><div class="emoji">⭐</div><div class="label">Subscribe to Creator</div><div class="desc">Monthly fee for all creator content. 70% to creator.</div></div>
+      <div class="social-item"><div class="emoji">🔖</div><div class="label">Bookmark</div><div class="desc">Private save. Local Obsidian or platform-synced.</div></div>
+      <div class="social-item"><div class="emoji">📤</div><div class="label">Share</div><div class="desc">Public / link / community / private. kf-hash travels with it.</div></div>
+    </div>
+    <div class="card" style="margin-top:1.25rem;background:#f8fafc;">
+      <p style="font-size:0.85rem;color:var(--muted);"><strong>Social media integration:</strong> YouTube, Twitter/X, LinkedIn, Instagram, TikTok, and Podcast creators post individual frames with links and commentary. Each frame has a social preview card (Open Graph metadata). The kf-summary (2–3 sentences) is designed to be caption-length. Influencers drive traffic to KOS → followers convert to platform subscribers → creator earns recurring revenue.</p>
+    </div>
+  </section>
+
+  <!-- SUBSCRIPTIONS -->
+  <section id="subscriptions">
+    <h2 class="section-title"><span class="icon">💳</span> Subscription Tiers</h2>
+    <div class="tier-grid">
+      <div class="tier-card">
+        <div class="tier-name">Free</div>
+        <div class="tier-price">$0 <span>forever</span></div>
+        <ul>
+          <li>All Level 1–2 Foundation frames</li>
+          <li>Vault + templates download</li>
+          <li>GitHub access</li>
+          <li>Like, follow, bookmark</li>
+          <li>Basic web portal</li>
+        </ul>
+      </div>
+      <div class="tier-card">
+        <div class="tier-name">Creator</div>
+        <div class="tier-price">~$9 <span>/mo</span></div>
+        <ul>
+          <li>Publishing tools</li>
+          <li>Author profile + followers</li>
+          <li>70/30 revenue share</li>
+          <li>Author-Assistant AI (Phase 3)</li>
+          <li>Creator analytics</li>
+        </ul>
+      </div>
+      <div class="tier-card featured">
+        <div class="tier-badge">POPULAR</div>
+        <div class="tier-name">Learner Pro</div>
+        <div class="tier-price">~$19 <span>/mo</span></div>
+        <ul>
+          <li>All premium Learning Paths</li>
+          <li>AI Tutor access</li>
+          <li>Certifications</li>
+          <li>Progress tracking</li>
+          <li>Path subscription</li>
+        </ul>
+      </div>
+      <div class="tier-card">
+        <div class="tier-name">Professional</div>
+        <div class="tier-price">~$99 <span>/mo</span></div>
+        <ul>
+          <li>Everything in Learner Pro</li>
+          <li>Everything in Creator</li>
+          <li>API access</li>
+          <li>Advanced analytics</li>
+          <li>Bulk export</li>
+        </ul>
+      </div>
+      <div class="tier-card">
+        <div class="tier-name">Team</div>
+        <div class="tier-price">~$79 <span>/mo up to 10</span></div>
+        <ul>
+          <li>Shared workspace</li>
+          <li>Team learning paths</li>
+          <li>Collaborative authoring</li>
+          <li>Team analytics</li>
+        </ul>
+      </div>
+      <div class="tier-card">
+        <div class="tier-name">Enterprise</div>
+        <div class="tier-price">Custom</div>
+        <ul>
+          <li>Private vault</li>
+          <li>SSO + custom domains</li>
+          <li>White-label</li>
+          <li>Dedicated support + SLA</li>
+        </ul>
+      </div>
+      <div class="tier-card" style="border-color:#8b5cf6;">
+        <div class="tier-name" style="color:#7c3aed;">Private Cloud</div>
+        <div class="tier-price" style="color:#7c3aed;">Custom</div>
+        <ul>
+          <li>Full on-premise stack</li>
+          <li>Air-gapped option</li>
+          <li>Custom embedding models</li>
+          <li>Data sovereignty</li>
+          <li>GCC + R&amp;D Lab ready</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEPLOYMENT ROADMAP -->
+  <section id="deployment">
+    <h2 class="section-title"><span class="icon">🚀</span> Deployment Roadmap: Obsidian → Web → App → Cloud</h2>
+    <div class="roadmap-track">
+      <div class="roadmap-phase ph1">
+        <div class="phase-header">
+          <div class="phase-num">PHASE 1</div>
+          <h3>Schema &amp; Obsidian</h3>
+          <div class="timeline">Now → 6 months</div>
+        </div>
+        <div class="phase-body">
+          <div class="phase-item"><div class="dot"></div>Full YAML schema + 6 templates</div>
+          <div class="phase-item"><div class="dot"></div>Three-identifier system (slug + id + hash)</div>
+          <div class="phase-item"><div class="dot"></div>Foundation 0 frames (Business Analytics)</div>
+          <div class="phase-item"><div class="dot"></div>validate-graph.py + build-index.py</div>
+          <div class="phase-item"><div class="dot"></div>.kos/index.json generated</div>
+          <div class="phase-item"><div class="dot"></div>GitHub distribution</div>
+          <div class="phase-item"><div class="dot"></div>COPYRIGHT-POLICY.md</div>
+          <div class="phase-item"><div class="dot"></div>Revenue: consulting only</div>
+        </div>
+      </div>
+      <div class="roadmap-arrow">→</div>
+      <div class="roadmap-phase ph2">
+        <div class="phase-header">
+          <div class="phase-num">PHASE 2</div>
+          <h3>Author Economy + Web</h3>
+          <div class="timeline">6–18 months</div>
+        </div>
+        <div class="phase-body">
+          <div class="phase-item"><div class="dot"></div>Static web portal (GitHub Pages)</div>
+          <div class="phase-item"><div class="dot"></div>Premium content + author profiles</div>
+          <div class="phase-item"><div class="dot"></div>Buy / Sell / Share commerce layer</div>
+          <div class="phase-item"><div class="dot"></div>Social layer: like/follow/subscribe</div>
+          <div class="phase-item"><div class="dot"></div>Creator subscription channels</div>
+          <div class="phase-item"><div class="dot"></div>kf-epistemic-state workflow</div>
+          <div class="phase-item"><div class="dot"></div>Cluster model pilot (2–3 groups)</div>
+          <div class="phase-item"><div class="dot"></div>Revenue: premium (70/30) + consulting</div>
+        </div>
+      </div>
+      <div class="roadmap-arrow">→</div>
+      <div class="roadmap-phase ph3">
+        <div class="phase-header">
+          <div class="phase-num">PHASE 3</div>
+          <h3>Enterprise + App</h3>
+          <div class="timeline">18–36 months</div>
+        </div>
+        <div class="phase-body">
+          <div class="phase-item"><div class="dot"></div>Dynamic web app + mobile app</div>
+          <div class="phase-item"><div class="dot"></div>User accounts + progress tracking</div>
+          <div class="phase-item"><div class="dot"></div>Organisation private vaults</div>
+          <div class="phase-item"><div class="dot"></div>GCC + R&amp;D private cloud deployment</div>
+          <div class="phase-item"><div class="dot"></div>MCP server + .kos/vectors/</div>
+          <div class="phase-item"><div class="dot"></div>AI Tutor + Author-Assistant</div>
+          <div class="phase-item"><div class="dot"></div>Certifications (hash-anchored)</div>
+          <div class="phase-item"><div class="dot"></div>export-process-log.py (RPA/mining)</div>
+          <div class="phase-item"><div class="dot"></div>Revenue: enterprise + API + certs</div>
+        </div>
+      </div>
+      <div class="roadmap-arrow">→</div>
+      <div class="roadmap-phase ph4">
+        <div class="phase-header">
+          <div class="phase-num">PHASE 4</div>
+          <h3>Intelligence + Protocol</h3>
+          <div class="timeline">36+ months</div>
+        </div>
+        <div class="phase-body">
+          <div class="phase-item"><div class="dot"></div>Multi-agent orchestration</div>
+          <div class="phase-item"><div class="dot"></div>Agentic RAG (retrieve→reason→act)</div>
+          <div class="phase-item"><div class="dot"></div>Full Shapley value distribution</div>
+          <div class="phase-item"><div class="dot"></div>Impact scoring (V = αE+βU+γR+δO)</div>
+          <div class="phase-item"><div class="dot"></div>MCDM, fuzzy, grey relational</div>
+          <div class="phase-item"><div class="dot"></div>Causal discovery from usage data</div>
+          <div class="phase-item"><div class="dot"></div>Federated marketplace (cross-deploy)</div>
+          <div class="phase-item"><div class="dot"></div>Optional tokenised knowledge value</div>
+          <div class="phase-item"><div class="dot"></div>Revenue: AI API + full protocol</div>
+        </div>
+      </div>
+      <div class="roadmap-arrow">→</div>
+      <div class="roadmap-phase" style="min-width:200px;flex:1;">
+        <div class="phase-header" style="background:linear-gradient(135deg,#4c1d95,#7c3aed);border-radius:10px 10px 0 0;padding:1rem;color:white;text-align:center;">
+          <div style="font-size:0.75rem;opacity:0.8;">PHASE 5</div>
+          <h3 style="font-size:0.95rem;font-weight:700;">⚛️ Quantum Era</h3>
+          <div style="font-size:0.78rem;opacity:0.9;margin-top:0.25rem;">Capability-triggered</div>
+        </div>
+        <div class="phase-body">
+          <div class="phase-item"><div class="dot" style="background:#7c3aed;"></div>PQC hash migration (SLH-DSA / BLAKE3)</div>
+          <div class="phase-item"><div class="dot" style="background:#7c3aed;"></div>ML-DSA contributor signatures</div>
+          <div class="phase-item"><div class="dot" style="background:#7c3aed;"></div>Quantum embeddings (.kos/vectors/)</div>
+          <div class="phase-item"><div class="dot" style="background:#7c3aed;"></div>QAOA learning path optimisation</div>
+          <div class="phase-item"><div class="dot" style="background:#7c3aed;"></div>Quantum annealing (author assignment)</div>
+          <div class="phase-item"><div class="dot" style="background:#7c3aed;"></div>QKD for private cloud / air-gapped</div>
+          <div class="phase-item"><div class="dot" style="background:#7c3aed;"></div>Quantum computing domain published</div>
+          <div class="phase-item"><div class="dot" style="background:#7c3aed;"></div>Quantum-secured value protocol</div>
+          <div style="margin-top:0.75rem;padding:0.5rem;background:#f5f3ff;border-radius:6px;font-size:0.73rem;color:#5b21b6;font-style:italic;">No frame re-authoring required. Schema already declares kf-hash-algorithm. Backend upgrade only.</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:1rem;">Deployment Environments</h3>
+      <div class="deployment-grid">
+        <div class="deployment-card cloud-saas">
+          <h3>☁️ SaaS / Hosted</h3>
+          <ul>
+            <li>Platform-managed cloud infrastructure</li>
+            <li>GitHub distribution (Phase 1)</li>
+            <li>Static portal (Phase 2)</li>
+            <li>Dynamic web + mobile (Phase 3)</li>
+            <li>No ops burden for end users</li>
+          </ul>
+        </div>
+        <div class="deployment-card cloud-enterprise">
+          <h3>🏢 Enterprise On-Premise</h3>
+          <ul>
+            <li>Deployed in corporate data centre or private cloud (AWS/Azure/GCP)</li>
+            <li>SSO integration (SAML, OIDC)</li>
+            <li>Custom branding + domain</li>
+            <li>HR/LMS system integration</li>
+            <li>Data stays within corporate boundary</li>
+          </ul>
+        </div>
+        <div class="deployment-card cloud-private">
+          <h3>🔒 Air-Gapped / Private</h3>
+          <ul>
+            <li>Fully offline — no internet required</li>
+            <li>GCC: multi-geography on internal WAN</li>
+            <li>R&amp;D Lab: IP-protected, audit-trail compliant</li>
+            <li>Custom embedding models on-device</li>
+            <li>Patent-priority timestamping via kf-hash</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTELLIGENCE LAYER -->
+  <section id="intelligence">
+    <h2 class="section-title"><span class="icon">🤖</span> Intelligence Layer — AI Agents &amp; Analytics</h2>
+    <div class="intel-grid">
+      <div class="intel-card"><div class="agent-icon">🔍</div><h3>Retriever Agent</h3><p>Semantic search over .kos/vectors/. Returns ranked frames with kf-id + kf-hash for grounded, citable answers.</p></div>
+      <div class="intel-card"><div class="agent-icon">📖</div><h3>Tutor Agent</h3><p>Navigates prerequisite DAG for a learner profile. Personalised learning path. Tracks comprehension. Adjusts to gaps.</p></div>
+      <div class="intel-card"><div class="agent-icon">✅</div><h3>Validator Agent</h3><p>Automated structural checks: circular prerequisites, level coherence, hash integrity, epistemic state consistency.</p></div>
+      <div class="intel-card"><div class="agent-icon">✍️</div><h3>Author-Assistant</h3><p>Drafts frames as ai-draft using templates. Human review gate before publish. Never bypasses epistemic governance.</p></div>
+      <div class="intel-card"><div class="agent-icon">🌐</div><h3>Synthesiser Agent</h3><p>Finds structural bridges across domains. Drafts cross-domain frames. Surfaces connections no single author sees.</p></div>
+      <div class="intel-card"><div class="agent-icon">⚙️</div><h3>Process Mining</h3><p>kf-status transitions → XES/CSV event logs. Compatible with ProM, Celonis, Disco. RPA rules in automation-rules.yaml.</p></div>
+      <div class="intel-card"><div class="agent-icon">🎯</div><h3>MCDM Engine</h3><p>AHP calibrates α/β/γ/δ weights. TOPSIS/VIKOR rank frames and paths. ELECTRE enforces epistemic dominance.</p></div>
+      <div class="intel-card"><div class="agent-icon">🔀</div><h3>Fuzzy + Grey Systems</h3><p>Fuzzy membership for continuous quality signals. Grey Relational Analysis ranks frames with partial data.</p></div>
+      <div class="intel-card"><div class="agent-icon">🔗</div><h3>Causal Reasoning</h3><p>Prerequisite DAG as causal graph. Pearl do-calculus for interventional path queries. Causal discovery from usage logs.</p></div>
+      <div class="intel-card"><div class="agent-icon">🧬</div><h3>Metaheuristics</h3><p>Genetic algorithms / simulated annealing / ant colony for optimal path construction and content gap prioritisation.</p></div>
+    </div>
+  </section>
+
+  <!-- NETWORK EFFECTS -->
+  <section id="network">
+    <h2 class="section-title"><span class="icon">🌐</span> Network Effects — Five Flywheels</h2>
+    <div class="flywheel-grid">
+      <div class="flywheel-card fw1">
+        <h3>1. Content Depth Loop</h3>
+        <p>More frames → richer prerequisite graph → more complete paths → stronger engagement → more author motivation.</p>
+        <div class="loop">Every new frame adds value to all frames above it in the DAG</div>
+      </div>
+      <div class="flywheel-card fw2">
+        <h3>2. Validation Trust Loop</h3>
+        <p>More validators → higher epistemic state → more institutional confidence → more revenue → more validators.</p>
+        <div class="loop">Epistemic quality compounds; it cannot be faked at scale</div>
+      </div>
+      <div class="flywheel-card fw3">
+        <h3>3. Agent Utility Loop</h3>
+        <p>More frames + higher quality → better AI answers → more agent users → usage data → better recommendations.</p>
+        <div class="loop">Every AI system adopting KOS expands the network</div>
+      </div>
+      <div class="flywheel-card fw4">
+        <h3>4. Cross-Domain Bridge Effect</h3>
+        <p>n domains → n(n-1)/2 bridge points. Each bridge frame multiplies the value of both domains it connects.</p>
+        <div class="loop">Value grows combinatorially, not linearly</div>
+      </div>
+      <div class="flywheel-card fw5">
+        <h3>5. Portability Flywheel</h3>
+        <p>Hash-anchored portable frames. Any vault can verify any other vault's frames. Leaving is frictionless — so joining grows the network.</p>
+        <div class="loop">Anti-lock-in is itself the network effect mechanism</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- USE CASES -->
+  <section id="usecases">
+    <h2 class="section-title"><span class="icon">📋</span> Use Case Matrix</h2>
+    <div class="card" style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>Use Case</th><th>Stakeholder</th><th>Phase</th><th>Commerce</th><th>Key Feature</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Self-directed domain study</td><td>Learner</td><td><span class="phase-pill p1">1</span></td><td>Free</td><td>Prerequisite DAG navigation</td></tr>
+          <tr><td>AI-tutored learning</td><td>Learner</td><td><span class="phase-pill p3">3</span></td><td>Pro Sub</td><td>Tutor Agent + DAG traversal</td></tr>
+          <tr><td>Hash-anchored certification</td><td>Learner</td><td><span class="phase-pill p3">3</span></td><td>Buy</td><td>kf-hash credential</td></tr>
+          <tr><td>Build &amp; monetise domain expertise</td><td>Author</td><td><span class="phase-pill p2">2</span></td><td>Buy + Subscribe</td><td>kf-access, 70/30 split</td></tr>
+          <tr><td>YouTube companion frames</td><td>Social Creator</td><td><span class="phase-pill p2">2</span></td><td>Free → Sub</td><td>kf-summary + social cards</td></tr>
+          <tr><td>Twitter/X knowledge threads</td><td>Social Creator</td><td><span class="phase-pill p2">2</span></td><td>Free → Sub</td><td>Shareable frame links</td></tr>
+          <tr><td>LinkedIn thought leadership</td><td>Social Creator</td><td><span class="phase-pill p2">2</span></td><td>Free → Sub</td><td>Creator profile + followers</td></tr>
+          <tr><td>Instagram / TikTok visual cards</td><td>Social Creator</td><td><span class="phase-pill p2">2</span></td><td>Free → Sub</td><td>kf-epistemic-state as trust signal</td></tr>
+          <tr><td>Podcast companion frames</td><td>Social Creator</td><td><span class="phase-pill p2">2</span></td><td>Free → Premium</td><td>kf-contributors for guests</td></tr>
+          <tr><td>Peer review + epistemic governance</td><td>Validator</td><td><span class="phase-pill p2">2</span></td><td>Shapley share</td><td>kf-epistemic-state + validation-history</td></tr>
+          <tr><td>Employee onboarding curriculum</td><td>Enterprise</td><td><span class="phase-pill p3">3</span></td><td>Enterprise Sub</td><td>kf-institution + private vault</td></tr>
+          <tr><td>GCC knowledge standardisation</td><td>GCC</td><td><span class="phase-pill p3">3</span></td><td>Private Cloud</td><td>Multi-locale, kf-cluster</td></tr>
+          <tr><td>R&amp;D IP management</td><td>R&amp;D Lab</td><td><span class="phase-pill p3">3</span></td><td>Private Cloud</td><td>Air-gapped, kf-hash timestamping</td></tr>
+          <tr><td>Internal R&amp;D knowledge marketplace</td><td>Enterprise</td><td><span class="phase-pill p3">3</span></td><td>Internal Economy</td><td>Internal buy/sell subscriptions</td></tr>
+          <tr><td>Consulting methodology as product</td><td>Consultant</td><td><span class="phase-pill p2">2</span></td><td>Sell + Subscribe</td><td>kf-chain remix, creator subscription</td></tr>
+          <tr><td>Teacher building open course</td><td>Teacher</td><td><span class="phase-pill p2">2</span></td><td>Free + Buy</td><td>Mixed license composite</td></tr>
+          <tr><td>Government skills programme</td><td>Institution</td><td><span class="phase-pill p3">3</span></td><td>Programme fee</td><td>kf-impact + cluster model</td></tr>
+          <tr><td>Grounded AI assistant</td><td>AI Agent</td><td><span class="phase-pill p3">3</span></td><td>API fee</td><td>MCP server + kf-hash citation</td></tr>
+          <tr><td>AI-accelerated course creation</td><td>AI Agent</td><td><span class="phase-pill p3">3</span></td><td>Creator tier</td><td>ai-draft → human review gate</td></tr>
+          <tr><td>Process mining for knowledge ops</td><td>AI Agent</td><td><span class="phase-pill p4">4</span></td><td>Platform analytics</td><td>export-process-log.py + Celonis</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- QUANTUM READINESS -->
+  <section id="quantum">
+    <h2 class="section-title"><span class="icon">⚛️</span> Quantum Readiness — Future-Proof by Design</h2>
+    <div class="grid-3" style="margin-bottom:1.5rem;">
+      <div class="card" style="border-top:4px solid #7c3aed;">
+        <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:0.75rem;">🔐 Quantum-Safe Cryptography</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem;">The <code>kf-hash-algorithm</code> field makes the hash function a declared, swappable parameter. SHA-256 → SHA-3 → BLAKE3 → SLH-DSA (NIST PQC) — no frame re-authoring, scripted migration.</p>
+        <div style="background:#f5f3ff;border-radius:8px;padding:0.75rem;font-size:0.78rem;">
+          <div style="margin-bottom:0.3rem;"><strong>Now:</strong> SHA-256</div>
+          <div style="margin-bottom:0.3rem;"><strong>Phase 2–3:</strong> SHA-3 / BLAKE3</div>
+          <div style="margin-bottom:0.3rem;"><strong>Phase 4+:</strong> SLH-DSA (SPHINCS+)</div>
+          <div><strong>Phase 5:</strong> QKD for private cloud</div>
+        </div>
+      </div>
+      <div class="card" style="border-top:4px solid #0891b2;">
+        <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:0.75rem;">🧠 Quantum-Enhanced Intelligence</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem;">Backend-swappable intelligence components. Classical and quantum implementations share the same MCP interface — quantum is an upgrade, not a replacement.</p>
+        <ul style="list-style:none;font-size:0.78rem;">
+          <li style="padding:0.2rem 0;"><span style="color:#0891b2;font-weight:700;">QML</span> — Quantum embeddings for .kos/vectors/</li>
+          <li style="padding:0.2rem 0;"><span style="color:#0891b2;font-weight:700;">QAOA</span> — Optimal learning path construction</li>
+          <li style="padding:0.2rem 0;"><span style="color:#0891b2;font-weight:700;">VQE</span> — Large-graph PageRank at scale</li>
+          <li style="padding:0.2rem 0;"><span style="color:#0891b2;font-weight:700;">QNLP</span> — Quantum NLP for frame semantics</li>
+          <li style="padding:0.2rem 0;"><span style="color:#0891b2;font-weight:700;">Annealing</span> — Author-task assignment (QUBO)</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:4px solid #059669;">
+        <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:0.75rem;">📚 Quantum as a Knowledge Domain</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem;">Quantum computing is a first-class KOS subject domain with its own prerequisite chain from foundations to frontier research.</p>
+        <ul style="list-style:none;font-size:0.78rem;">
+          <li style="padding:0.2rem 0;">🔵 Qubits, superposition, entanglement (L1)</li>
+          <li style="padding:0.2rem 0;">🔵 Quantum circuits &amp; gates (L2)</li>
+          <li style="padding:0.2rem 0;">🟢 Grover, Shor, QAOA, VQE (L3)</li>
+          <li style="padding:0.2rem 0;">🟢 Post-quantum cryptography (L3)</li>
+          <li style="padding:0.2rem 0;">🟡 QML, quantum kernels, QNN (L4)</li>
+          <li style="padding:0.2rem 0;">🔴 Quantum error correction (L4–5)</li>
+        </ul>
+        <div style="margin-top:0.6rem;font-size:0.75rem;color:var(--muted);">Implementations: Qiskit · PennyLane · Cirq</div>
+      </div>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,#faf5ff,#ede9fe);border:1px solid #c4b5fd;">
+      <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:0.6rem;">⚡ The Architectural Principle: Paradigm-Agnostic Knowledge</h3>
+      <p style="font-size:0.83rem;color:#4c1d95;">A concept frame explaining statistical inference written in 2026 is as valid on a quantum computer as it is on a classical one. The Knowledge Frame is the stable atomic unit — it outlives any computing paradigm. Quantum readiness in KOS is entirely a backend infrastructure concern. No content ever needs to be re-authored because of a hardware transition. The schema, the graph, the economy, and the community all remain intact through every computing generation.</p>
+    </div>
+  </section>
+
+  <!-- YAML SCHEMA -->
+  <section id="schema">
+    <h2 class="section-title"><span class="icon">🗂</span> Knowledge Frame YAML Schema (Complete)</h2>
+    <div class="yaml-block">
+<span class="yaml-comment">---</span>
+<span class="yaml-section"># ── IDENTITY</span>
+<span class="yaml-key">kf-id</span>: <span class="yaml-val">"KF-DOMAIN-0000000001"</span>        <span class="yaml-comment"># sha256(slug+author+created)</span>
+<span class="yaml-key">kf-slug</span>: <span class="yaml-val">"concept-name"</span>               <span class="yaml-comment"># human-readable stable ID</span>
+<span class="yaml-key">kf-hash</span>: <span class="yaml-val">null</span>                         <span class="yaml-comment"># sha256(body), locked on publish</span>
+<span class="yaml-key">kf-hash-algorithm</span>: <span class="yaml-val">"sha256"</span>          <span class="yaml-comment"># swap to sha3-256 / blake3 / sldsa for post-quantum</span>
+<span class="yaml-key">kf-version</span>: <span class="yaml-val">"1.0.0"</span>
+<span class="yaml-key">kf-parent-id</span>: <span class="yaml-val">null</span>                  <span class="yaml-comment"># set when creating a new version</span>
+<span class="yaml-key">kf-chain</span>: <span class="yaml-val">[]</span>                          <span class="yaml-comment"># ancestor KF-IDs (auto-populated)</span>
+
+<span class="yaml-section"># ── CONTENT METADATA</span>
+<span class="yaml-key">kf-title</span>: <span class="yaml-val">"Frame Title"</span>
+<span class="yaml-key">kf-created</span>: <span class="yaml-val">null</span>                    <span class="yaml-comment"># ISO 8601 UTC</span>
+<span class="yaml-key">kf-author</span>: <span class="yaml-val">"username"</span>
+<span class="yaml-key">kf-author-id</span>: <span class="yaml-val">null</span>                  <span class="yaml-comment"># machine-readable identity hash</span>
+<span class="yaml-key">kf-status</span>: <span class="yaml-val">"draft"</span>                  <span class="yaml-comment"># ai-draft|draft|review|published|archived|superseded</span>
+<span class="yaml-key">kf-visibility</span>: <span class="yaml-val">"public"</span>             <span class="yaml-comment"># private|shared|public|premium|institutional</span>
+
+<span class="yaml-section"># ── LEARNING METADATA</span>
+<span class="yaml-key">kf-level</span>: <span class="yaml-val">1</span>                           <span class="yaml-comment"># 1=Foundation … 5=Expert</span>
+<span class="yaml-key">kf-audience</span>: <span class="yaml-val">["learner"]</span>             <span class="yaml-comment"># learner|practitioner|researcher|educator</span>
+<span class="yaml-key">kf-branch</span>: <span class="yaml-val">"concept"</span>                <span class="yaml-comment"># concept|theory|python|r|sql|julia|javascript|</span>
+                                        <span class="yaml-comment"># case-study|comparison|glossary|management|policy|culture|</span>
+                                        <span class="yaml-comment"># process-mining|mixed-methods|causal|mcdm|fuzzy|optimization|quantum</span>
+<span class="yaml-key">kf-prerequisites</span>: <span class="yaml-val">[]</span>                 <span class="yaml-comment"># KF-IDs — enforced by validate-graph.py</span>
+<span class="yaml-key">kf-domain</span>: <span class="yaml-val">"domain-name"</span>
+<span class="yaml-key">kf-tags</span>: <span class="yaml-val">["#domain#concept#topic", "#level#foundation"]</span>
+<span class="yaml-key">kf-summary</span>: <span class="yaml-val">null</span>                    <span class="yaml-comment"># 2-3 sentences; used for previews, RAG, social cards</span>
+
+<span class="yaml-section"># ── EPISTEMIC LAYER</span>
+<span class="yaml-key">kf-epistemic-state</span>: <span class="yaml-val">"hypothesis"</span>   <span class="yaml-comment"># hypothesis|peer-reviewed|validated|contested|superseded</span>
+<span class="yaml-key">kf-validation-history</span>: <span class="yaml-val">[]</span>           <span class="yaml-comment"># event log: [{validator-id, date, state, notes}]</span>
+<span class="yaml-key">kf-contributors</span>: <span class="yaml-val">[]</span>                <span class="yaml-comment"># [{author-id, role, contribution: 0.0-1.0}] — Shapley</span>
+
+<span class="yaml-section"># ── ECONOMIC LAYER</span>
+<span class="yaml-key">kf-license</span>: <span class="yaml-val">"cc-by-4.0"</span>            <span class="yaml-comment"># cc-by-4.0|cc-by-nc-4.0|mit|cc0|kos-premium|proprietary|custom</span>
+<span class="yaml-key">kf-access</span>:
+  <span class="yaml-key">tier</span>: <span class="yaml-val">"free"</span>                       <span class="yaml-comment"># free|premium|institutional|private</span>
+  <span class="yaml-key">price</span>: <span class="yaml-val">null</span>
+  <span class="yaml-key">bundle</span>: <span class="yaml-val">null</span>                        <span class="yaml-comment"># KF-ID of parent bundle</span>
+<span class="yaml-key">kf-impact</span>:
+  <span class="yaml-key">evidence-score</span>: <span class="yaml-val">null</span>               <span class="yaml-comment"># E — in V = αE + βU + γR + δO</span>
+  <span class="yaml-key">utility-score</span>: <span class="yaml-val">null</span>                <span class="yaml-comment"># U</span>
+  <span class="yaml-key">replication-score</span>: <span class="yaml-val">null</span>            <span class="yaml-comment"># R</span>
+  <span class="yaml-key">originality-score</span>: <span class="yaml-val">null</span>           <span class="yaml-comment"># O</span>
+
+<span class="yaml-section"># ── SOCIAL LAYER</span>
+<span class="yaml-key">kf-social</span>:
+  <span class="yaml-key">likes</span>: <span class="yaml-val">null</span>
+  <span class="yaml-key">helpful-count</span>: <span class="yaml-val">null</span>
+  <span class="yaml-key">follower-count</span>: <span class="yaml-val">null</span>
+  <span class="yaml-key">subscriber-count</span>: <span class="yaml-val">null</span>
+  <span class="yaml-key">share-count</span>: <span class="yaml-val">null</span>
+  <span class="yaml-key">bookmark-count</span>: <span class="yaml-val">null</span>
+
+<span class="yaml-section"># ── INSTITUTIONAL / CLUSTER</span>
+<span class="yaml-key">kf-institution</span>: <span class="yaml-val">null</span>
+<span class="yaml-key">kf-cluster</span>: <span class="yaml-val">null</span>
+
+<span class="yaml-section"># ── AGENT LAYER</span>
+<span class="yaml-key">kf-agent-context</span>: <span class="yaml-val">null</span>             <span class="yaml-comment"># guidance for AI agents consuming this frame</span>
+<span class="yaml-key">kf-tool-use</span>: <span class="yaml-val">false</span>                  <span class="yaml-comment"># true if code block is executable as a tool (Phase 3+)</span>
+<span class="yaml-comment">---</span>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <strong>Knowledge Operating System (KOS)</strong> — v1.0.0 — March 2026<br>
+  Blockchain-inspired · Local-first · AI-agent ready · Open source core · Consulting and implementation support available<br>
+  <em>From Obsidian vault to global knowledge economy</em>
+</footer>
+
+</body>
+</html>

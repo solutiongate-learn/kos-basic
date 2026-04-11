@@ -1,0 +1,112 @@
+{
+  "vault_name": "Knowledge Operating System - Phase 1",
+  "vault_version": "1.0.0",
+  "created": "2026-03-31",
+  "maintainer": "Sudhanshu Singh",
+  "total_frames": 8,
+  "total_domains": 2,
+  "domains": {
+    "foundation": {
+      "name": "Foundation-0 Fundamentals",
+      "description": "Core KOS concepts and mechanics",
+      "frames_count": 5,
+      "prerequisite_domains": [],
+      "frames": [
+        {
+          "kf-id": "KF-00001-20260331",
+          "kf-slug": "what-is-kos",
+          "kf-title": "What is KOS?",
+          "kf-level": 1,
+          "kf-status": "published",
+          "kf-template": "concept",
+          "file": "frames/foundations/what-is-kos.md"
+        },
+        {
+          "kf-id": "KF-00002-20260331",
+          "kf-slug": "why-kos-matters",
+          "kf-title": "Why KOS Matters",
+          "kf-level": 1,
+          "kf-status": "published",
+          "kf-template": "concept",
+          "file": "frames/foundations/why-kos-matters.md"
+        },
+        {
+          "kf-id": "KF-00003-20260331",
+          "kf-slug": "yaml-schema-basics",
+          "kf-title": "YAML Schema Basics",
+          "kf-level": 1,
+          "kf-status": "published",
+          "kf-template": "concept",
+          "file": "frames/foundations/yaml-schema-basics.md"
+        },
+        {
+          "kf-id": "KF-00004-20260331",
+          "kf-slug": "three-identifier-system",
+          "kf-title": "Three-Identifier System",
+          "kf-level": 2,
+          "kf-status": "published",
+          "kf-template": "concept",
+          "file": "frames/foundations/three-identifier-system.md"
+        },
+        {
+          "kf-id": "KF-00005-20260331",
+          "kf-slug": "how-to-create-frames",
+          "kf-title": "How to Create Knowledge Frames",
+          "kf-level": 1,
+          "kf-status": "published",
+          "kf-template": "technique",
+          "file": "frames/foundations/how-to-create-frames.md"
+        }
+      ]
+    },
+    "business-analytics": {
+      "name": "Business Analytics",
+      "description": "Data analysis, visualization, dashboards, and business metrics",
+      "frames_count": 3,
+      "prerequisite_domains": [
+        "foundation"
+      ],
+      "frames": [
+        {
+          "kf-id": "KF-MOC-0002-analytics",
+          "kf-slug": "moc-business-analytics",
+          "kf-title": "Business Analytics Domain",
+          "kf-level": 1,
+          "kf-status": "published",
+          "kf-template": "moc",
+          "file": "MOC-BusinessAnalytics.md"
+        }
+      ]
+    }
+  },
+  "moc_files": [
+    {
+      "kf-slug": "moc-foundation-0",
+      "kf-title": "Foundation-0 Fundamentals",
+      "file": "MOC-Foundation-0.md"
+    },
+    {
+      "kf-slug": "moc-business-analytics",
+      "kf-title": "Business Analytics Domain",
+      "file": "MOC-BusinessAnalytics.md"
+    }
+  ],
+  "statistics": {
+    "published_frames": 6,
+    "in_review_frames": 0,
+    "draft_frames": 0,
+    "total_domains": 2,
+    "total_moc_files": 2,
+    "estimated_study_hours": "30-50",
+    "last_updated": "2026-03-31"
+  },
+  "schema_version": "1.0.0",
+  "quantum_ready": true,
+  "hash_algorithm": "sha256",
+  "upgrade_path": [
+    "sha256",
+    "sha3",
+    "blake3",
+    "slh-dsa"
+  ]
+}

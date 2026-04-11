@@ -1,0 +1,335 @@
+# KOS CORE SCHEMA v1.0
+# Minimal, Universal Frame Specification
+# "Start minimal. Extend infinitely."
+# Last Updated: March 31, 2026
+
+schema_version: "1.0.0"
+spec_date: "2026-03-31"
+philosophy: "Universal atomic units (frames) with infinite extensibility through templates"
+maintained_by: "Sudhanshu Singh & Community"
+
+overview: |
+  KOS Core defines the absolute minimum to make a frame valid and portable.
+  All other fields are optional and template-specific.
+
+  This design ensures:
+  - Universal interoperability
+  - Infinite customization
+  - No vendor lock-in
+  - Maximum portability
+
+universal_required_fields:
+
+  kf-id:
+    type: string
+    format: "KF-XXXXX-YYYYYYYYYY"
+    description: "Permanent unique identifier (immutable)"
+    rules:
+      - "Never changes after creation"
+      - "Format: KF-{5-char-prefix}-{8-char-date}"
+      - "Example: KF-00001-20260331"
+    purpose: "Permanent reference across all systems"
+
+  kf-slug:
+    type: string
+    pattern: "^[a-z0-9-]{3,50}$"
+    description: "Human-readable identifier (URL-safe)"
+    rules:
+      - "Lowercase letters, numbers, hyphens only"
+      - "3-50 characters"
+      - "Can change for clarity"
+    purpose: "Friendly name for reading, linking, URLs"
+    example: "company-logo-v2"
+
+  kf-title:
+    type: string
+    min_length: 3
+    max_length: 100
+    description: "Display name of the frame"
+    purpose: "What to show in lists, search results, UI"
+    example: "Company Logo v2.0"
+
+  kf-author:
+    type: string
+    pattern: "^[a-z0-9-]{3,30}$"
+    description: "Creator's username or identifier"
+    purpose: "Attribution, contact, permissions"
+    example: "sarah-chen"
+
+  kf-created:
+    type: string
+    format: "YYYY-MM-DD"
+    description: "ISO 8601 creation date"
+    rules:
+      - "Immutable (never changes)"
+      - "Format: YYYY-MM-DD"
+      - "Example: 2026-03-31"
+    purpose: "Version timeline, audit trail"
+
+  kf-status:
+    type: string
+    enum: ["draft", "review", "published", "archived"]
+    default: "draft"
+    description: "Workflow state of the frame"
+    states:
+      draft: "In progress, not ready"
+      review: "Submitted for validation"
+      published: "Approved and ready to use"
+      archived: "No longer in use"
+    purpose: "Track frame lifecycle"
+
+  kf-template:
+    type: string
+    description: "Which template was used to create this frame"
+    examples:
+      knowledge:
+        - "concept"
+        - "technique"
+        - "learning-path"
+      assets:
+        - "image"
+        - "video"
+        - "document"
+      organization:
+        - "project"
+        - "task"
+        - "person"
+      business:
+        - "customer"
+        - "deal"
+        - "product"
+      operational:
+        - "checklist"
+        - "decision"
+        - "incident"
+    purpose: "Identifies which extension schema to use"
+
+  kf-tags:
+    type: array
+    items: string
+    min_items: 1
+    format: "#category#value"
+    examples:
+      - "#template#concept"
+      - "#domain#marketing"
+      - "#status#published"
+      - "#priority#high"
+    purpose: "Searchable metadata for discovery"
+    rules:
+      - "Minimum 1 tag"
+      - "Format: #category#value"
+      - "Recommended: include #template and #status"
+
+universal_optional_fields:
+
+  kf-version:
+    type: string
+    format: "MAJOR.MINOR.PATCH"
+    default: "1.0.0"
+    description: "Semantic versioning of content"
+    purpose: "Track content changes over time"
+
+  kf-status-updated:
+    type: string
+    format: "ISO 8601 timestamp"
+    description: "When status last changed"
+    purpose: "Audit trail for workflow changes"
+
+  kf-visibility:
+    type: string
+    enum: ["public", "private", "premium"]
+    default: "public"
+    description: "Who can access this frame"
+    purpose: "Access control, permissions"
+
+  kf-license:
+    type: string
+    examples: ["cc-by-4.0", "cc0", "proprietary", "custom"]
+    default: "cc-by-4.0"
+    description: "Content license"
+    purpose: "Legal use rights"
+
+  kf-prerequisites:
+    type: array
+    items: string
+    description: "List of kf-ids this frame depends on"
+    format: "Array of kf-id values"
+    purpose: "Build DAG of dependencies"
+
+  kf-hash:
+    type: string
+    format: "hex (length depends on algorithm)"
+    description: "Content hash (locked on publish)"
+    purpose: "Verify exact content version"
+    nullable: true
+
+  kf-hash-algorithm:
+    type: string
+    enum: ["sha256", "sha3", "blake3", "slh-dsa"]
+    default: "sha256"
+    description: "Hash algorithm used"
+    purpose: "Enable quantum-safe upgrades without schema change"
+
+universal_forbidden_fields:
+
+  Fields that look valid but are reserved:
+  - "_internal*" (for system use)
+  - "kf-*" (all kf- fields must be defined in schema)
+
+# EXTENSION MECHANISM
+
+template_extensions: |
+  Templates extend the core by adding optional fields.
+
+  Example: Knowledge Template adds:
+    - kf-level (learning level)
+    - kf-domain (subject area)
+    - kf-estimated-time (learning duration)
+
+  Example: Asset Template adds:
+    - kf-asset-type (image, video, etc)
+    - kf-file-path (location)
+    - kf-dimensions (size/resolution)
+
+  Organizations create custom templates by:
+    1. Starting with core 7 fields
+    2. Adding their own optional fields
+    3. Documenting in SCHEMA-EXTENSIONS/custom.yaml
+    4. Sharing templates with community (optional)
+
+# VALIDATION RULES
+
+universal_validation:
+
+  immutability:
+    - "kf-id must never change after creation"
+    - "kf-created must never change"
+    - "kf-hash cannot change after publish (if set)"
+
+  uniqueness:
+    - "kf-id must be globally unique"
+    - "kf-slug should be unique within domain (recommended)"
+
+  format:
+    - "All dates must be ISO 8601 (YYYY-MM-DD)"
+    - "All kf-ids must match format KF-XXXXX-YYYYYYYYYY"
+    - "All tags must match #category#value format"
+
+  consistency:
+    - "kf-template must match template name"
+    - "If kf-hash set, kf-hash-algorithm must also be set"
+    - "If kf-prerequisites set, all referenced kf-ids must exist"
+
+# FILE STRUCTURE
+
+file_format: |
+  All frames are plain text files: name.md
+
+  Structure:
+    ---
+    [YAML metadata here]
+    ---
+    [Markdown content here]
+
+  Encoding: UTF-8
+  Line endings: LF (Unix)
+
+  Location: frames/{domain}/{template-name}.md
+
+  Example: frames/marketing/company-logo-v2.md
+
+# TEMPLATE CATALOG
+
+available_templates:
+
+  knowledge_templates:
+    - "Concept: Define a single idea"
+    - "Technique: Step-by-step how-to"
+    - "Implementation: Code or practical application"
+    - "Comparison: A vs B analysis"
+    - "Learning Path: Ordered sequence of frames"
+    - "Glossary: Define terminology"
+
+  asset_templates:
+    - "Image: Photos, icons, illustrations"
+    - "Video: MP4, MOV, animated content"
+    - "Document: PDF, Word, spreadsheets"
+    - "Audio: MP3, WAV, podcasts"
+    - "3D Model: GLTF, OBJ, CAD files"
+    - "Component: Reusable design elements"
+
+  organization_templates:
+    - "Project: Initiative, campaign, goal"
+    - "Task: Individual work item"
+    - "Person: Team member, contact"
+    - "Department: Organizational unit"
+    - "Process: SOP, workflow, procedure"
+    - "Meeting: Standup, review, decision"
+
+  business_templates:
+    - "Customer: Lead, account, relationship"
+    - "Deal: Sales opportunity, contract"
+    - "Invoice: Bill, payment, transaction"
+    - "Product: Offering, SKU, feature"
+    - "Feature: Roadmap item, capability"
+
+  operational_templates:
+    - "Checklist: Verification, onboarding"
+    - "Decision: ADR, choice, approval"
+    - "Incident: Bug, issue, crisis"
+    - "Lesson: Postmortem, retrospective"
+
+# HOW DIFFERENT PEOPLE USE KOS
+
+use_cases:
+
+  learner: |
+    Uses Knowledge templates to learn.
+    Tracks prerequisites, builds DAG of knowledge.
+
+  creator: |
+    Uses Knowledge templates to teach.
+    Monetizes by marking frames as "premium".
+
+  designer: |
+    Uses Asset templates for creative work.
+    Tracks versions, usage rights, export formats.
+
+  product_manager: |
+    Uses Project, Feature, and Decision templates.
+    Manages roadmap, tracks decisions over time.
+
+  team_lead: |
+    Uses Project, Task, Person, and Process templates.
+    Manages team, documents workflows, tracks progress.
+
+  business_owner: |
+    Uses Customer, Deal, Invoice, and Product templates.
+    Manages sales pipeline, revenue, customer relationships.
+
+  developer: |
+    Uses Implementation templates for code examples.
+    Uses Checklist and Incident templates for ops.
+
+# PORTABILITY GUARANTEE
+
+portability: |
+  Every frame you create with KOS:
+
+  ✅ Is plain YAML + Markdown (future-proof)
+  ✅ Has a permanent kf-id (never breaks)
+  ✅ Has no dependencies on external services
+  ✅ Can be opened with any text editor
+  ✅ Can be converted to any format (HTML, PDF, JSON)
+  ✅ Remains valid forever
+  ✅ Works offline
+  ✅ Can be migrated to any system
+
+  No vendor lock-in. Pure open data.
+
+---
+
+END OF CORE SCHEMA
+
+See SCHEMA-EXTENSIONS/ for template-specific fields.
+See CUSTOMIZE-GUIDE.md for how to create your own templates.

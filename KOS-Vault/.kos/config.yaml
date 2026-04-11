@@ -1,0 +1,120 @@
+# ═══════════════════════════════════════════════════════
+# KNOWLEDGE OPERATING SYSTEM — Vault Configuration
+# File: .kos/config.yaml
+# ═══════════════════════════════════════════════════════
+# Edit this file to customise your vault.
+# After editing, run: python .kos/scripts/build-index.py
+
+# ── VAULT IDENTITY ───────────────────────────────────────
+vault:
+  name: "My Knowledge Vault"
+  description: "Personal knowledge base"
+  owner: "your-username"
+  version: "1.0.0"
+  created: null                         # Auto-populated on init
+  kos-spec-version: "1.0.0"            # KOS specification version this vault uses
+
+# ── USER PROFILE ─────────────────────────────────────────
+user:
+  username: "your-username"             # Used as kf-author in new frames
+  display-name: "Your Name"
+  email: null                           # Optional: for export headers
+  default-visibility: "private"         # private | shared | public (default for new frames)
+  timezone: "UTC"                       # For timestamps: e.g. "Asia/Kolkata", "America/New_York"
+
+# ── DRAFT LIMITS ─────────────────────────────────────────
+drafts:
+  max-concurrent: 3                     # Maximum drafts at one time (KOS spec: 3)
+  drafts-folder: "frames/_drafts"       # Where drafts are saved
+
+# ── TAGS ─────────────────────────────────────────────────
+tags:
+  min-per-frame: 4                      # Minimum tags required to publish
+  max-per-frame: 50                     # Maximum tags allowed
+  dictionary-file: ".kos/dictionary.json"
+  auto-suggest: true                    # Suggest tags from dictionary on new frames
+  ai-suggest: false                     # Use AI to suggest tags (requires AI layer)
+
+# ── SEARCH ───────────────────────────────────────────────
+search:
+  index-file: ".kos/index.json"
+  rebuild-on-publish: true              # Auto-rebuild index when frames are published
+  # Search ranking weights (must sum to 1.0):
+  ranking:
+    rating-weight: 0.30                 # Higher-rated frames rank higher
+    recency-weight: 0.20                # More recent frames rank higher
+    tag-match-weight: 0.30              # Exact tag matches rank higher
+    keyword-weight: 0.20                # Keyword frequency in content
+  # Filters available in search:
+  filters:
+    - domain
+    - category
+    - template
+    - status
+    - author
+    - rating-min
+    - rating-max
+    - date-from
+    - date-to
+    - visibility
+
+# ── IMMUTABILITY ─────────────────────────────────────────
+immutability:
+  enforce: true                         # Prevent editing published frames
+  warn-on-edit: true                    # Show warning when attempting to edit published frame
+  hash-algorithm: "sha256"             # Hash algorithm for content integrity
+  auto-hash-on-publish: true            # Auto-compute hash when publishing
+
+# ── AUDIT ────────────────────────────────────────────────
+audit:
+  enabled: true
+  log-file: ".kos/audit.log"
+  track-views: true
+  track-exports: true
+  track-edits: true                     # Logs attempts even if blocked by immutability
+  hash-chain: true                      # Each audit entry includes hash of previous (tamper-evident)
+
+# ── EXPORT ───────────────────────────────────────────────
+export:
+  default-format: "pdf"
+  output-folder: "exports"
+  include-yaml: false                   # Include YAML frontmatter in exports
+  watermark: null                       # Optional watermark text for exports
+  author-attribution: true              # Include author in export headers
+
+# ── SYNC (Future — v0.4+) ─────────────────────────────────
+sync:
+  enabled: false
+  provider: null                        # git | s3 | icloud | dropbox | custom
+  remote-url: null
+  auto-sync: false
+  sync-frequency: "manual"             # manual | on-publish | hourly | daily
+
+# ── AI LAYER (Future — v0.3+) ────────────────────────────
+ai:
+  enabled: false
+  provider: "local"                     # local (Ollama) | anthropic | openai
+  model: null                           # e.g. "llama3", "claude-3-haiku", "gpt-4o-mini"
+  api-key: null                         # Store in environment variable, not here!
+  features:
+    tag-suggestion: false
+    semantic-search: false
+    auto-summary: false
+    duplicate-detection: false
+    knowledge-gap: false
+
+# ── COLLABORATION (Future — v0.4+) ────────────────────────
+collaboration:
+  enabled: false
+  workspace-url: null                   # URL for shared workspace
+  follow-users: []                      # Usernames to follow
+  notification-digest: "weekly"        # daily | weekly | never
+
+# ── OBSIDIAN INTEGRATION ──────────────────────────────────
+obsidian:
+  graph-show-tags: true
+  graph-show-links: true
+  daily-notes-template: "templates/core/KF-DailyJournal.md"
+  template-folder: "templates"
+  attachments-folder: "attachments"
+  new-note-folder: "frames/_drafts"

@@ -1,0 +1,6 @@
+{
+  "folder": "20_Frames",
+  "template": "templates/core/KF-DailyJournal",
+  "format": "YYYY-MM-DD",
+  "autorun": false
+}
