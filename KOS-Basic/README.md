@@ -1,278 +1,268 @@
-# KOS Basic — Knowledge Operating System
+# Knowledge Operating System (KOS) v2.1.0
 
-> **Build a knowledge graph that compounds like interest. Blockchain-inspired. Local-first. Free forever.**
+**Production-ready framework for capturing, organizing, and leveraging knowledge at scale—across individuals, teams, and organizations.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Obsidian](https://img.shields.io/badge/Obsidian-Compatible-7c3aed)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/Version-0.1.0-blue)](CHANGELOG.md)
-[![Frames](https://img.shields.io/badge/Sample%20Frames-22-orange)](samples/)
+KOS is a lightweight, open-source system that brings structure to knowledge work without rigid constraints. Built on atomic Knowledge Frames and blockchain-inspired architecture principles, it works with tools you already use: Obsidian, VS Code, Claude, ChatGPT, or any Markdown editor.
 
----
-
-## The Problem
-
-Knowledge workers spend **19% of their time** searching for information that already exists somewhere (McKinsey). When a senior employee leaves, **42% of institutional knowledge** walks out permanently (IDC).
-
-Existing tools answer the wrong question. They ask: *"How do I store my notes?"*
-
-KOS asks: **"How do I ensure my knowledge is structured, verifiable, portable, and useful for the next 20 years?"**
+**Free to use. Free forever. Contributions appreciated.**
 
 ---
 
-## What KOS Does
+## What You Get
 
-KOS is an **open-source knowledge architecture** — not another note-taking app. It turns your notes into a structured, interconnected knowledge graph with three properties no other tool provides:
+### 📚 Comprehensive Guides (7 total)
+- **[QUICK-START-5MIN](./guides/QUICK-START-5MIN.md)** — Get running in 5 minutes
+- **[QUICK-START-15MIN](./guides/QUICK-START-15MIN.md)** — Deep dive into core concepts
+- **[QUICK-START-30MIN](./guides/QUICK-START-30MIN.md)** — Full workflow walkthrough
+- **[OBSIDIAN-SETUP](./guides/OBSIDIAN-SETUP.md)** — Using KOS in Obsidian
+- **[TEAM-SETUP](./guides/TEAM-SETUP.md)** — Collaborative knowledge management
+- **[GITHUB-SETUP](./guides/GITHUB-SETUP.md)** — Federation and distributed repos
+- **[AI-CONTEXT-MANAGEMENT](./guides/AI-CONTEXT-MANAGEMENT.md)** — Use KOS as AI's personal knowledge vault
 
-### 1. Structured Knowledge Frames
-Every piece of knowledge becomes an atomic **Knowledge Frame** — a Markdown file with a standardised 5-layer YAML schema. Frames link to each other, forming a navigable knowledge graph.
+### 📖 Reference Documentation (4 total)
+- **[ARCHITECTURE](./docs/ARCHITECTURE.md)** — System design, data model, and principles
+- **[METADATA-SCHEMA](./docs/METADATA-SCHEMA.md)** — Complete YAML front matter specification
+- **[BEST-PRACTICES](./docs/BEST-PRACTICES.md)** — Patterns that work at scale
+- **[FAQ](./docs/FAQ.md)** — 90+ questions answered
 
-### 2. Blockchain-Inspired Integrity
-When you publish a frame, KOS computes a **SHA-256 hash** of its content. The frame becomes tamper-evident — provably unchanged since publication. Updates create new versions linked via `kf-parent-id`, forming a verifiable history chain.
+### 🎯 Ready-to-Use Templates (13 total)
 
-### 3. Local-First, Forever Portable
-Your vault lives on your device. Plain Markdown files. No account required. No cloud dependency. Opens in any text editor — today and in 30 years.
+**Core Knowledge Frames:**
+- Research Note
+- Meeting Note
+- Project Log
+- Decision Log
+- Learning Note
+
+**Domain-Specific:**
+- Research Protocol
+- Experiment Tracker
+- Literature Review
+- Team Retrospective
+- Product Requirement
+- User Research
+- Incident Report
+- AI Agent Instructions
+
+All templates include metadata, examples, and best-practice patterns.
 
 ---
 
-## Quick Start (3 Steps)
+## Your Path Through KOS
 
-### Prerequisites
-- [Obsidian](https://obsidian.md) (free download)
-- Git (optional — for version control)
+### 👤 **Individual Learner**
+Want to capture what you're learning and build a personal knowledge base?
 
-### Step 1 — Download
+**Start here:** [QUICK-START-5MIN](./guides/QUICK-START-5MIN.md) → [Learning Note template](./templates/core/learning-note.md) → Review [example learning journey](./examples/example-learning-journey/)
 
+**Why KOS:** Structure without friction. Your notes compound over time into searchable, reusable knowledge.
+
+---
+
+### 🤝 **Team Lead**
+Building shared knowledge systems for your team?
+
+**Start here:** [TEAM-SETUP](./guides/TEAM-SETUP.md) → [Meeting Note template](./templates/core/meeting-note.md) → [BEST-PRACTICES](./docs/BEST-PRACTICES.md)
+
+**Why KOS:** Decentralized but queryable. Teams keep their own repos; federation syncs across organizations without a central server.
+
+---
+
+### 🔬 **Researcher**
+Running studies, collecting data, tracking experiments?
+
+**Start here:** [QUICK-START-30MIN](./guides/QUICK-START-30MIN.md) → [Research Protocol](./templates/domain-specific/research-protocol.md) → [Experiment Tracker](./templates/domain-specific/experiment-tracker.md)
+
+**Why KOS:** Temporal architecture with timestamps and event logs. Scientific reproducibility built in. Share datasets across repositories using GitHub Federation.
+
+---
+
+### 💻 **Developer**
+Integrating KOS into your application or workflow?
+
+**Start here:** [ARCHITECTURE](./docs/ARCHITECTURE.md) → [METADATA-SCHEMA](./docs/METADATA-SCHEMA.md) → [GitHub Federation](./guides/GITHUB-SETUP.md)
+
+**Why KOS:** Tool-agnostic format. Parse with any language. Extend with custom metadata. Build on solid architectural foundations.
+
+---
+
+### 👨‍🏫 **Educator**
+Teaching with knowledge systems or creating learning materials?
+
+**Start here:** [Learning Note template](./templates/core/learning-note.md) → [example learning journey](./examples/example-learning-journey/) → [OBSIDIAN-SETUP](./guides/OBSIDIAN-SETUP.md)
+
+**Why KOS:** Students own their knowledge graphs. Transparent metadata. Builds critical thinking about how knowledge connects.
+
+---
+
+### 🤖 **AI Integrator**
+Using Claude, ChatGPT, or other AI as part of your knowledge workflow?
+
+**Start here:** [AI-CONTEXT-MANAGEMENT](./guides/AI-CONTEXT-MANAGEMENT.md) → [KF-AI-Agent-Instructions](./templates/v2.1-ai-agents/KF-AI-Agent-Instructions.md) → [ARCHITECTURE](./docs/ARCHITECTURE.md)
+
+**Why KOS:** Three-layer context system prevents AI hallucination. Keep source material, curated wiki, and instructions separate. Feed AI your entire vault as grounding truth.
+
+---
+
+## Current Capabilities (v2.1.0)
+
+✅ **Core System**
+- Atomic Knowledge Frame structure (YAML + Markdown)
+- Tool-agnostic: works with Obsidian, VS Code, Claude, ChatGPT, any editor
+- Comprehensive metadata schema for machine readability
+- Git-friendly: merge-friendly, diff-clear format
+
+✅ **Guides & Documentation**
+- 7 guides covering quick-start through advanced workflows
+- 4 reference documents for architecture and schema
+- 13 ready-to-use templates across domains
+- 90+ FAQ questions answered
+
+✅ **AI Integration**
+- Three-layer context management (sources/wiki/instructions)
+- AI Agent instruction templates
+- Context management guide for Claude, ChatGPT, Gemini
+- Anti-hallucination patterns
+
+✅ **Collaboration**
+- GitHub Federation for multi-repo knowledge sharing
+- Decentralized workflows without central servers
+- CC-BY-SA 4.0 licensing for sharing improvements
+
+---
+
+## Coming Soon (v2.2)
+
+🔜 **Temporal Architecture**
+- Event logs and timestamped knowledge
+- Scientific research tracking
+- Data collection and analysis workflows
+- Temporal querying across repositories
+
+🔜 **Enhanced Metadata**
+- Richer relationship types (depends-on, conflicts-with, extends, etc.)
+- Knowledge graph visualization
+- Automated indexing and discovery
+
+🔜 **Advanced Federation**
+- Cross-repo search
+- Automated sync patterns
+- Conflict resolution strategies
+
+---
+
+## Example: 14-Day Learning Journey
+
+See how a learner used KOS to build a focused learning trajectory:
+
+**Day 1:** [Reading Deep Work](./examples/example-learning-journey/day1-learning-note.md) — Captured initial insights on focus and flow  
+**Day 3:** [Research Neuroscience](./examples/example-learning-journey/day3-research-note.md) — Investigated science behind sustained attention  
+**Day 7:** [Design Time-Blocking System](./examples/example-learning-journey/day7-idea-capture.md) — Synthesized learning into actionable system  
+**Day 14:** [Commit to Implementation](./examples/example-learning-journey/day14-decision-log.md) — Decision to integrate into daily practice
+
+**Result:** Compounding knowledge. Each frame built on previous ones. Searchable archive. Reusable patterns.
+
+---
+
+## How KOS Compares
+
+| Feature | KOS | Obsidian | Notion | Roam |
+|---------|-----|----------|--------|------|
+| **Local-first files** | ✅ YAML + MD | ✅ YAML + MD | ❌ Proprietary | ❌ Proprietary |
+| **Merge-friendly** | ✅ Git native | ✅ Git native | ❌ Real-time sync | ❌ Real-time sync |
+| **Portable format** | ✅ Standard Markdown | ✅ Standard Markdown | ❌ Export only | ❌ Export only |
+| **AI context ready** | ✅ Three-layer system | ⚠️ Requires setup | ⚠️ Requires setup | ⚠️ Requires setup |
+| **Federation** | ✅ Built-in | ❌ Not supported | ❌ Not supported | ❌ Not supported |
+| **Scientific tracking** | ✅ v2.2 roadmap | ❌ Not supported | ⚠️ Custom setup | ❌ Not supported |
+| **Free forever** | ✅ CC-BY-SA 4.0 | ✅ Open source | ❌ Paid tiers | ❌ Paid tiers |
+
+---
+
+## Getting Started: 3 Options
+
+### Option 1: Try Right Now (5 minutes)
 ```bash
-git clone https://github.com/YOUR-USERNAME/kos-basic.git
+git clone https://github.com/solutiongate-learn/kos-basic.git
+cd kos-basic
+# Open README in any Markdown editor
+# Read QUICK-START-5MIN guide
 ```
 
-Or download the ZIP from the [Releases](../../releases) page.
+### Option 2: Integrate with Obsidian (15 minutes)
+Follow [OBSIDIAN-SETUP](./guides/OBSIDIAN-SETUP.md) to configure KOS in your vault.
 
-### Step 2 — Open in Obsidian
-
-1. Open Obsidian
-2. Click **"Open folder as vault"**
-3. Select the `KOS-Basic/` folder
-4. Obsidian will index the vault in ~5 seconds
-
-### Step 3 — Explore
-
-Open `HOME.md` or navigate to `samples/S00-MOC-KOSPilotProject.md` — the **Master Map of Content** that shows all 22 sample frames as an interactive knowledge graph.
-
-Press `Ctrl/Cmd + G` to open the **Graph View** and see the full connection map.
+### Option 3: Set Up for Team Collaboration (30 minutes)
+Follow [TEAM-SETUP](./guides/TEAM-SETUP.md) and [GITHUB-SETUP](./guides/GITHUB-SETUP.md) for distributed workflows.
 
 ---
 
-## What's Included
+## Frequently Asked Questions
 
-### 16 Core Templates
+**Q: How is KOS different from just using Markdown files?**  
+A: KOS adds machine-readable metadata (YAML front matter), templates, and federation patterns. Your files remain pure Markdown, but they have consistent structure that tools can parse and AI can understand.
 
-Structured blueprints for different types of knowledge work:
+**Q: Can I use KOS without Obsidian?**  
+A: Yes. KOS works with any Markdown editor: VS Code, iA Writer, Apple Notes (with conversion), or even plain text. Obsidian is recommended but not required.
 
-| Category | Templates |
-|----------|-----------|
-| **Knowledge & Research** | Research Note, Learning Note, Academic Reference |
-| **Projects & Decisions** | Project Brief, Decision Log, Task |
-| **Collaboration** | Meeting Minutes, Survey Master, Survey Question |
-| **Personal** | Daily Journal |
-| **Media** | Video, Audio, Image, Document, Transcript |
-| **Sharing** | Template Manifest (for packaging and sharing templates) |
+**Q: How do I share knowledge across teams?**  
+A: Use GitHub Federation. Each team/org maintains their own repo. KOS patterns make it easy to reference and sync knowledge across repos without a central authority.
 
-### 22 Sample Knowledge Frames
+**Q: Can AI use my KOS vault as context?**  
+A: Yes. This is a core feature. Read [AI-CONTEXT-MANAGEMENT](./guides/AI-CONTEXT-MANAGEMENT.md) for how to feed your entire vault to Claude, ChatGPT, or Gemini as grounding truth.
 
-Fully populated examples demonstrating KOS across 7 domains. Every frame is immediately usable and shows how to customise the system for your context.
+**Q: Is this compatible with my existing knowledge base?**  
+A: Mostly yes. If your notes are Markdown-based, you can adapt them to KOS structure. See [BEST-PRACTICES](./docs/BEST-PRACTICES.md) for migration patterns.
 
-#### Technology (6 frames)
-- **S01 — Blockchain + Knowledge** — Why content addressing and hash-linked provenance belong in knowledge management
-- **S03 — Obsidian Frontend Decision** — Architecture decision record with 4 options evaluated on 6 criteria
-- **S09 — Nakamoto 2008** — Academic reference with APA/BibTeX citation and relevance analysis
-- **S19 — AI + Knowledge Management** — RAG architecture, structured vs unstructured data for LLMs, local AI setup
-- **S31 — Blockchain Provenance** — Deep dive into kf-hash, kf-parent-id, kf-chain — the KOS Integrity Layer
-
-#### Knowledge & Strategy (5 frames)
-- **S10 — Open Source Knowledge Ecosystems** — How communities (Wikipedia, GitHub, Obsidian) build and share knowledge
-- **S11 — Knowledge Frame Schema Design** — Architecture decision: why KOS uses a 5-layer YAML schema over alternatives
-- **S13 — Network Effects in Knowledge Sharing** — Why connected knowledge wins — 4 types of knowledge network effects
-- **S24 — Knowledge Management ROI** — Sector-specific ROI: Healthcare 930%, Education 1,712%, Legal 1,375%
-- **S28 — Competitive Landscape** — KOS vs Notion/Roam/Obsidian/Logseq feature matrix and differentiation
-
-#### Healthcare & Education (2 frames)
-- **S02 — Healthcare Knowledge Base** — Clinical knowledge management pilot for a 12-nurse ward
-- **S20 — Education KOS** — University deployment: personal → cohort → institutional knowledge
-
-#### Product & Operations (4 frames)
-- **S04 — Architecture Review Meeting** — Meeting minutes with decisions, action items, and follow-ups
-- **S14 — GitHub Release Task** — 10-step release checklist with sub-tasks and pre-launch checklist
-- **S06 — Vault Backup Task** — Automated git-based backup with cron scripts
-- **S05 — Employee Wellbeing Survey** — Complete 5-question survey system with Q1–Q5 child frames
-
-#### Knowledge Methodology (4 frames)
-- **S07 — Building a Second Brain** — Forte's PARA + CODE methods mapped to KOS templates
-- **S18 — Zettelkasten Method** — Luhmann's system: 4 note types → KOS template mapping
-- **S22 — OKR Framework** — Doerr's OKRs: ProjectBrief = Objective, Task = Key Result
-- **S30 — Jobs-to-Be-Done** — Christensen's JTBD: 5 jobs KOS gets hired for
-
-#### Personal (1 frame)
-- **S08 — Daily Journal** — Reflective journaling with mood/energy tracking and knowledge connections
-
----
-
-## The Knowledge Frame Schema
-
-Every frame uses the same 5-layer YAML frontmatter:
-
-```yaml
----
-# LAYER 1: IDENTITY — unique, immutable identifiers
-kf-id: "KF-RNex01-2603270001"    # Content address (set once)
-kf-hash: null                     # SHA-256 (set on publish)
-kf-version: "1.0.0"
-kf-parent-id: null               # Previous version pointer
-kf-chain: []                     # Full ancestry path
-
-# LAYER 2: CONTENT — what this frame is
-kf-template: "research-note"
-kf-title: "Your title here"
-kf-status: "draft"               # draft | review | published | archived
-kf-author: "your-name"
-
-# LAYER 3: CLASSIFICATION — how to find it
-kf-domain: "technology"
-kf-tags: ["#topic#subtopic"]
-
-# LAYER 4: RELATIONSHIPS — how it connects
-kf-references: ["KF-ID-1"]      # Linked frames
-kf-links:
-  - url: "https://..."
-    title: "External source"
-
-# LAYER 5: AUDIT — provenance and metadata
-kf-created: "2026-03-27T00:00:00Z"
-kf-summary: "One-paragraph description"
-kf-properties: {}                # Template-specific fields
----
-```
-
----
-
-## Use Cases
-
-### For Individuals
-- **Personal knowledge vault** — Capture learnings, book notes, and ideas in a system that compounds
-- **Career portfolio** — Published frames with SHA-256 hashes prove what you know and when you documented it
-- **AI-ready knowledge** — Pair with Ollama for a private AI assistant that knows your entire vault
-
-### For Teams
-- **Decision records** — Never lose the "why" behind a decision. Immutable once published.
-- **Meeting minutes** — Action items tracked, decisions preserved, institutional memory maintained
-- **Onboarding** — New team members navigate the knowledge graph instead of reading dead wikis
-
-### By Domain
-- **Healthcare** — Clinical guidelines with audit trails, shift handover knowledge, HIPAA-compliant local storage
-- **Education** — Student knowledge portfolios (200-400 frames over 4 years), research note management
-- **Legal & Consulting** — Client matter knowledge, advice provenance, methodology documentation
-- **Technology** — Architecture Decision Records (ADRs), post-mortems with root cause chains, sprint retrospectives
-
----
-
-## Vault Structure
-
-```
-KOS-Basic/
-├── README.md                        ← You are here
-├── HOME.md                          ← Obsidian home screen
-├── samples/                         ← 27 ready-to-use Knowledge Frames
-│   ├── S00-MOC-KOSPilotProject.md   ← START HERE — Master map
-│   ├── S01–S31 ...                  ← 22 main sample frames
-│   └── S05-Q1–Q5 ...               ← 5 survey question frames
-├── templates/
-│   └── core/                        ← 16 base Knowledge Frame templates
-├── docs/                            ← Additional documentation
-└── .obsidian/                       ← Pre-configured vault settings
-```
-
----
-
-## Obsidian Setup (Recommended Plugins)
-
-KOS works with vanilla Obsidian. These free community plugins enhance the experience:
-
-| Plugin | Purpose | Priority |
-|--------|---------|----------|
-| **Dataview** | Query frames dynamically — create dashboards and filtered lists | Recommended |
-| **Templater** | Auto-fill YAML fields when creating new frames | Recommended |
-| **Calendar** | Navigate Daily Journal frames by date | Optional |
-| **Graph Analysis** | Enhanced knowledge graph exploration | Optional |
-
----
-
-## Roadmap
-
-| Phase | Timeline | Focus |
-|-------|----------|-------|
-| **v0.1 — Basic** (current) | Q2 2026 | 16 templates + 22 sample frames + GitHub launch |
-| **v0.2 — Domain Packs** | Q3 2026 | Community-contributed Education, Healthcare, Legal template packs |
-| **v0.3 — Knowledge Commons** | Q4 2026 | Public registry for published frame hashes |
-| **v1.0 — Collaboration** | Q1 2027 | Multi-user knowledge sharing and community features |
+**See [FAQ](./docs/FAQ.md) for 90+ more questions.**
 
 ---
 
 ## Contributing
 
-We welcome contributions — especially **domain template packs** for fields we haven't covered.
+We welcome contributions. Submit pull requests, report issues, or create discussions. All improvements are shared back to the community under CC-BY-SA 4.0.
 
-### How to contribute a template
-1. Fork this repository
-2. Create your template following the KOS schema
-3. Add 3+ sample frames demonstrating use
-4. Submit a Pull Request
-
-### Community
-- **GitHub Discussions** — Q&A, ideas, show your vault
-- **Issues** — Bug reports and feature requests
-
----
-
-## Why "Blockchain-Inspired"?
-
-KOS borrows two architectural concepts from Bitcoin — not cryptocurrency:
-
-1. **Content addressing** — Each frame has a unique ID and a SHA-256 content hash. Anyone can verify a frame's integrity without a central server.
-2. **Hash-linked chains** — Updates create new versions linked via `kf-parent-id`, forming an immutable history. Like Git commits for knowledge.
-
-This means a Knowledge Frame, once published, is provably yours, timestamped, and verifiable. For healthcare, legal, and research professionals, this is the difference between evidence and assertion.
-
-Read the full technical deep-dive: `samples/S31-ResearchNote-BlockchainProvenance.md`
-
----
-
-## FAQ
-
-**Do I need Obsidian?**
-No. KOS frames are plain Markdown. They work in VS Code, Typora, iA Writer, or any text editor. Obsidian is recommended because it renders the knowledge graph, callout blocks, and Mermaid diagrams.
-
-**Is this really free?**
-Yes. KOS Basic is MIT-licensed. Always free, always open source.
-
-**How do I migrate existing notes?**
-Add the YAML frontmatter to your existing Markdown files progressively. KOS frames and plain notes coexist in the same vault.
-
-**Can teams use this?**
-Yes. Share the vault via Git. Published frames (with `kf-hash`) are immutable — no merge conflicts on published knowledge.
+**Before you contribute:**
+- Read [CONTRIBUTING](./CONTRIBUTING.md)
+- Review [BEST-PRACTICES](./docs/BEST-PRACTICES.md)
+- Check existing [issues](https://github.com/solutiongate-learn/kos-basic/issues)
 
 ---
 
 ## License
 
-MIT License — use it, fork it, build on it.
+Knowledge Operating System is released under **CC-BY-SA 4.0**.
+
+**You are free to:**
+- Share and use KOS for any purpose (personal, commercial, educational)
+- Modify and adapt it to your needs
+- Distribute improvements back to the community
+
+**You must:**
+- Give credit to original creators
+- License improvements under the same CC-BY-SA 4.0
+
+See [LICENSE](./LICENSE) for full details.
 
 ---
 
-## Acknowledgements
+## Roadmap
 
-KOS builds on the work of: [Obsidian](https://obsidian.md), Satoshi Nakamoto's [Bitcoin whitepaper](https://bitcoin.org/bitcoin.pdf), Kleppmann et al.'s [Local-First Software](https://www.inkandswitch.com/local-first/), Sönke Ahrens' [How to Take Smart Notes](https://takesmartnotes.com/), Tiago Forte's [Building a Second Brain](https://www.buildingasecondbrain.com/).
+**v2.1.0** (Current) — Production-ready system with guides, templates, and AI integration  
+**v2.2** — Temporal architecture, scientific research workflows, enhanced federation  
+**v2.3** — Knowledge graph visualization, advanced querying, plugin ecosystem  
 
 ---
 
-*KOS Basic v0.1.0 — Open Source Knowledge Infrastructure*
-*Start here: `samples/S00-MOC-KOSPilotProject.md`*
+## Questions?
+
+- Check [FAQ](./docs/FAQ.md) (90+ questions answered)
+- Review [ARCHITECTURE](./docs/ARCHITECTURE.md) for deep dives
+- Start with your path: [learner](#-individual-learner), [team](#-team-lead), [researcher](#-researcher), [developer](#-developer), [educator](#-educator), or [AI](#-ai-integrator)
+
+**Last updated:** April 2026  
+**Status:** Production ready for v2.1.0  
+**License:** CC-BY-SA 4.0
+
+---
+
+*KOS: Where knowledge becomes compounding, shareable, and AI-ready.*
